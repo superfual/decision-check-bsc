@@ -7,6 +7,7 @@ Decision Check is a BNB Smart Chain dApp for Agent ID holders. It runs Wyckoff a
 **Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.**
 
 - [Hackathon submission](docs/HACKATHON-SUBMISSION.md)
+- [Deploy the web dApp](docs/DEPLOYMENT-WEB.md)
 - [Browser access protocol and runbook](docs/ACCESS-API.md)
 - [Provenance](docs/PROVENANCE.md)
 - [Previous wallet authentication investigation](docs/BINANCE-AUTHENTICATION.md)

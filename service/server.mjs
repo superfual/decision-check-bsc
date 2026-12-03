@@ -33,6 +33,7 @@ const staticFiles={
 };
 
 export function createApi({access,receipts,analyze}) {
+    let runningReviews=0;
     return createServer(async(req,res)=>{
         const path=req.url?.split('?')[0];
         function reply(status,data){
@@ -75,7 +76,11 @@ export function createApi({access,receipts,analyze}) {
                 if(access.activation&&(!input.market||input.portfolio!==undefined||input.alternativeAmounts!==undefined))
                     throw new AccessError('SELECT_CEX_OR_DEX',400);
                 if(input.save!==undefined && typeof input.save!=='boolean')throw new AccessError('INVALID_SAVE_FLAG',400);
-                const report=await analyze(input);
+                if(input.save===true&&!receipts)throw new AccessError('RECEIPTS_DISABLED',403);
+                if(runningReviews>=4)throw new AccessError('REVIEW_BUSY',503);
+                runningReviews++;
+                let report;
+                try { report=await analyze(input); } finally { runningReviews--; }
                 if(input.save===true) {
                     await access.owner(token);
                     return reply(201,await receipts.save(wallet,report));
@@ -84,6 +89,7 @@ export function createApi({access,receipts,analyze}) {
             }
             if(req.method==='GET' && path?.startsWith('/receipts/')){
                 const wallet=await access.owner(token);
+                if(!receipts)throw new AccessError('RECEIPTS_DISABLED',403);
                 return reply(200,await receipts.get(wallet,path.slice('/receipts/'.length)));
             }
             status=404;
@@ -115,9 +121,9 @@ async function runMarketReview(input) {
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-    const audience=process.env.DECISION_CHECK_AUDIENCE;
+    const audience=process.env.DECISION_CHECK_AUDIENCE||process.env.RENDER_EXTERNAL_URL;
     const receiptDirectory=process.env.DECISION_CHECK_RECEIPT_DIR;
-    if(!audience || !receiptDirectory)throw new Error('Set DECISION_CHECK_AUDIENCE and DECISION_CHECK_RECEIPT_DIR');
+    if(!audience)throw new Error('Set DECISION_CHECK_AUDIENCE to the application origin');
     const endpoint=process.env.DECISION_CHECK_BSC_RPC||'https://bsc-dataseed.bnbchain.org';
     async function rpc(method,params){
         const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},
@@ -133,6 +139,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);
         return iface.decodeFunctionResult('hasAccess',code)[0];
     }});
-    createApi({access,receipts:createReceipts(receiptDirectory),analyze:runMarketReview})
-        .listen(Number(process.env.PORT||8080),'127.0.0.1',()=>console.log('Decision Check API listening on loopback'));
+    createApi({access,receipts:receiptDirectory?createReceipts(receiptDirectory):null,analyze:runMarketReview})
+        .listen(Number(process.env.PORT||8080),process.env.DECISION_CHECK_BIND||'127.0.0.1',()=>console.log('Decision Check web service listening'));
 }
