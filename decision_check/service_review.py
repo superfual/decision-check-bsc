@@ -5,10 +5,13 @@ import sys
 from .dex_data import address
 from .dex_review import review
 from .market import DataError
+from .web_review import market_review
 from .portfolio_insider.brain import PortfolioInsiderAgent
 
 
 def analyze_request(data):
+    if data.get('market') in ('CEX', 'DEX'):
+        return market_review(data)
     token = address(data['token'])
     scenario = data.get('portfolio')
     amounts = data.get('alternativeAmounts', [])

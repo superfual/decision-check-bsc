@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { createBrowserAccess } from '../../service/browser-access.mjs';
 import fs from 'node:fs/promises';
 import { BrowserProvider, ContractFactory } from 'ethers';
 import ganache from 'ganache';
@@ -31,6 +33,10 @@ const user = await holder.getAddress();
 const other = await outsider.getAddress();
 const app = await new ContractFactory(activation.abi, activation.evm.bytecode.object, holder).deploy();
 await app.waitForDeployment();
+// The browser verifier is pinned to the public deployment address. Copy the exact
+// deployed code there on this isolated chain to exercise the real call encoding.
+const { ACTIVATION } = await import('../../service/access.mjs');
+await provider.send('evm_setAccountCode',[ACTIVATION,await provider.getCode(await app.getAddress())]);
 const addr = await app.REGISTRY();
 await provider.send('evm_setAccountCode', [addr, '0x'+registry.evm.deployedBytecode.object]);
 const reg = new (await import('ethers')).Contract(addr, registry.abi, holder);
@@ -58,6 +64,32 @@ assert.equal(await app.hasAccess(other, 0n), false);
 await (await reg.setOwner(0n, user)).wait();
 await provider.send('evm_setAccountCode', [addr, '0x']);
 assert.equal(await app.hasAccess(user, 0n), false);
+// Exercise a fresh holder and reject a copied activation from a different key.
+await provider.send('evm_setAccountCode',[addr,'0x'+registry.evm.deployedBytecode.object]);
+const {id,Contract}=await import('ethers');
+const activationView=new Contract(ACTIVATION,activation.abi,provider);
+await (await reg.setOwner(id('newholder'),user)).wait();
+function browserKey(){
+    const pair=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+    const {x,y}=pair.publicKey.export({format:'jwk'});
+    const publicKey=Buffer.concat([Buffer.from([4]),Buffer.from(x,'base64url'),Buffer.from(y,'base64url')]).toString('base64url');
+    return {publicKey,sign:message=>sign('sha256',Buffer.from(message),{key:pair.privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url')};
+}
+const web=createBrowserAccess({audience:'https://decision-check.example',rpc:(method,params)=>provider.send(method,params),hasAccess:(wallet,tokenId)=>activationView.hasAccess(wallet,tokenId)});
+const key=browserKey();
+const enrollment={wallet:user,handle:'newholder',publicKey:key.publicKey};
+const plan=web.activation(enrollment);
+const boundTx=await (await holder.sendTransaction({to:plan.to,data:plan.inputData,value:0})).wait();
+assert.equal(boundTx.status,1);
+const attacker=browserKey();
+const stolen=web.challenge({...enrollment,publicKey:attacker.publicKey,txHash:boundTx.hash});
+await assert.rejects(web.authenticate({nonce:stolen.nonce,signature:attacker.sign(stolen.message)}),/ACTIVATION_LINK_NOT_CONFIRMED/);
+const challenge=web.challenge({...enrollment,txHash:boundTx.hash});
+const signature=key.sign(challenge.message);
+const session=await web.authenticate({nonce:challenge.nonce,signature});
+assert.equal(await web.owner(session.token),user);
+await assert.rejects(web.authenticate({nonce:challenge.nonce,signature}),/CHALLENGE_EXPIRED_OR_USED/);
+console.log('PASS unchanged activation bytecode accepts appended commitment; only its browser key opens a session');
 const wrongChain = ganache.provider({chain: {chainId: 97}, logging: {quiet: true}});
 try {
     const signer = await new BrowserProvider(wrongChain).getSigner();

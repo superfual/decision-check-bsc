@@ -1,8 +1,10 @@
 import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {Interface} from 'ethers';
-import {ACTIVATION, AccessError, createAccess} from './access.mjs';
+import {ACTIVATION, AccessError} from './access.mjs';
+import {createBrowserAccess} from './browser-access.mjs';
 import {createReceipts} from './receipts.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -24,6 +26,12 @@ async function readBody(req) {
     } catch { throw new AccessError('INVALID_JSON',400); }
 }
 
+const staticFiles={
+    '/':['../web/index.html','text/html'],
+    '/app.mjs':['../web/app.mjs','text/javascript'],
+    '/demo':['../demo/index.html','text/html'],
+};
+
 export function createApi({access,receipts,analyze}) {
     return createServer(async(req,res)=>{
         const path=req.url?.split('?')[0];
@@ -33,22 +41,39 @@ export function createApi({access,receipts,analyze}) {
         }
         let status=200;
         try{
+            if(req.method==='GET' && Object.hasOwn(staticFiles,path)) {
+                const [file,type]=staticFiles[path];
+                const raw=await readFile(new URL(file,import.meta.url));
+                const scripts=path==='/demo'?"'self' 'unsafe-inline'":"'self'";
+                res.writeHead(200,{'content-type':type+'; charset=utf-8',
+                    'content-security-policy':"default-src 'none'; script-src "+scripts+"; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+                    'x-content-type-options':'nosniff','referrer-policy':'no-referrer'});
+                return res.end(raw);
+            }
+            if(req.method==='POST' && path==='/auth/activation' && access.activation) {
+                return reply(200,access.activation(await readBody(req)));
+            }
             if(req.method==='POST' && path==='/auth/challenge'){
-                const {wallet,handle}=await readBody(req);
-                return reply(200,access.challenge(wallet,handle));
+                const input=await readBody(req);
+                const {wallet,handle}=input;
+                return reply(200,access.activation?access.challenge(input):access.challenge(wallet,handle));
             }
             if(req.method==='POST' && path==='/auth/session'){
                 const {nonce,signature}=await readBody(req);
-                return reply(200,await access.authenticate(nonce,signature));
+                return reply(200,await (access.activation?access.authenticate({nonce,signature}):access.authenticate(nonce,signature)));
             }
             const token=req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]+)$/)?.[1];
             if(req.method==='POST' && path==='/analysis'){
                 const wallet=await access.owner(token);
                 const input=await readBody(req);
-                if(typeof input.token!=='string' || !ADDRESS.test(input.token) ||
-                        (input.pool!==undefined && (typeof input.pool!=='string' || !ADDRESS.test(input.pool)))) {
-                    throw new AccessError('INVALID_BSC_ADDRESS',400);
+                if(input.market==='CEX'){
+                    if(typeof input.symbol!=='string'||!(/^[A-Z0-9]{2,24}USDT$/).test(input.symbol))throw new AccessError('INVALID_CEX_SYMBOL',400);
+                }else if((input.market!=='DEX'&&input.market!==undefined)||typeof input.token!=='string'||!ADDRESS.test(input.token)||
+                         (input.pool!==undefined&&(typeof input.pool!=='string'||!ADDRESS.test(input.pool)))) {
+                    throw new AccessError('INVALID_MARKET_OR_TOKEN',400);
                 }
+                if(access.activation&&(!input.market||input.portfolio!==undefined||input.alternativeAmounts!==undefined))
+                    throw new AccessError('SELECT_CEX_OR_DEX',400);
                 if(input.save!==undefined && typeof input.save!=='boolean')throw new AccessError('INVALID_SAVE_FLAG',400);
                 const report=await analyze(input);
                 if(input.save===true) {
@@ -99,11 +124,11 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
             body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(10000)});
         if(!response.ok)throw new Error('RPC unavailable');
         const json=await response.json();
-        if(typeof json.result!=='string')throw new Error('RPC returned no result');
+        if(json.error||!Object.hasOwn(json,'result'))throw new Error('RPC returned no result');
         return json.result;
     }
     if(await rpc('eth_chainId',[])!=='0x38')throw new Error('RPC is not BSC mainnet');
-    const access=createAccess({audience,hasAccess:async(wallet,tokenId)=>{
+    const access=createBrowserAccess({audience,rpc,hasAccess:async(wallet,tokenId)=>{
         const data=iface.encodeFunctionData('hasAccess',[wallet,tokenId]);
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);
         return iface.decodeFunctionResult('hasAccess',code)[0];
