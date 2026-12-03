@@ -27,10 +27,8 @@ contract AgentIdActivation {
 
     function hasAccess(address wallet, uint256 tokenId) external view returns (bool) {
         if (!activated[wallet][tokenId]) return false;
-        try IAgentIdRegistry(REGISTRY).ownerOf(tokenId) returns (address owner) {
-            return owner == wallet;
-        } catch {
-            return false;
-        }
+        (bool ok, bytes memory result) =
+            REGISTRY.staticcall(abi.encodeCall(IAgentIdRegistry.ownerOf, (tokenId)));
+        return ok && result.length == 32 && abi.decode(result, (uint256)) == uint160(wallet);
     }
 }

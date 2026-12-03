@@ -1,0 +1,13 @@
+{
+  "name": "decision-check-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:contract": "node tests/contract/activation.test.mjs"
+  },
+  "devDependencies": {
+    "ethers": "6.15.0",
+    "ganache": "7.9.2",
+    "solc": "0.8.24"
+  }
+}

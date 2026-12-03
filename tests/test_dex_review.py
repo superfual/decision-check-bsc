@@ -1,7 +1,7 @@
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-from decision_check.dex_data import collect_dex_snapshot
+from decision_check.dex_data import collect_binance_token_snapshot, collect_dex_snapshot
 from decision_check.market import DataError
 from decision_check.market_brains import run_market_brains
 from decision_check.profile_data import DELTAS
@@ -61,3 +61,28 @@ class DexReviewTests(unittest.TestCase):
         self.assertEqual([float(item['amount']) for item in alternatives], [50, 0])
         self.assertEqual(alternatives[1]['cycle_scenario_nav'], result['hold_unchanged']['cycle_scenario_nav'])
         self.assertEqual(float(alternatives[1]['decision_loss']), 0)
+
+    def test_token_series_keeps_source_scope_and_rejects_sparse_data(self):
+        def fixture(url):
+            args = parse_qs(urlsplit(url).query)
+            interval = args['interval'][0]
+            self.assertEqual(args['address'], [TOKEN])
+            self.assertEqual(args['to'], [str(CUTOFF-1)])
+            step = DELTAS[interval]
+            rows = [[10, 11, 9, 10, 1000, CUTOFF-i*step, 20]
+                    for i in range(int(args['limit'][0]))]
+            rows[1][6] = None  # Provider may omit trade count for a valid price candle.
+            return {'status': {'error_code': '0'}, 'data': rows}
+        snapshot = collect_binance_token_snapshot(TOKEN, request=fixture, cutoff_ms=CUTOFF)
+        self.assertEqual(snapshot['scope'], 'TOKEN_PROVIDER_SERIES')
+        self.assertIsNone(snapshot['bars']['1h'][-1][7])
+        self.assertIsNone(snapshot['pool_address'])
+        self.assertEqual(snapshot['bars']['1h'][-1][6], CUTOFF-1)
+        self.assertEqual(run_market_brains(snapshot)['smc']['status'], 'ANALYZED')
+
+        def sparse(url):
+            result = fixture(url)
+            result['data'] = result['data'][:1]
+            return result
+        with self.assertRaisesRegex(DataError, 'INSUFFICIENT_CLOSED_CANDLES'):
+            collect_binance_token_snapshot(TOKEN, request=sparse, cutoff_ms=CUTOFF)
