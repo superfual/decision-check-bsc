@@ -13,5 +13,11 @@
   "evmVersion": "paris",
   "optimizer": false,
   "sourceVerification": "pending",
-  "agentIdActivation": "pending"
+  "agentIdActivation": {
+    "status": "confirmed",
+    "txHash": "0xc6df611126d8f726f6d0ff2bd9f967084bc21263758a4a72ad19506e61285d6d",
+    "block": 137227391,
+    "hasAccess": true,
+    "feeWei": "3196031445820"
+  }
 }
