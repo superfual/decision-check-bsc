@@ -13,7 +13,7 @@ Decision Check is a read-only analysis engine for evaluating on-chain trading de
 | Wyckoff and SMC | Python engines with a reference-pool BSC OHLCV adapter. The same closed dataset drives both engines. Verified live on WBNB with a sparse-token rejection. Historical liquidity and retest confirmation remain pending. |
 | Portfolio Insider | Supports comparing multiple sizes and waiting with one fixed risk budget. |
 | Agent ID | BSC activation contract source. It checks ownership of the submitted token ID and keeps activation nonpayable. The contract has passed local EVM tests; wallet activation, mainnet deployment and BscScan verification remain pending. |
-| DApp and Agent integration | Local access and private market receipt API with signature and activation checks. Hosted UI, Portfolio Insider API wiring and end-to-end Binance signing remain pending. |
+| DApp and Agent integration | Local access and private market receipt API with signature and activation checks. Local API includes optional Spot portfolio comparisons. Hosted UI and a supported end-to-end Binance authentication path remain pending. |
 
 This repository contains the BSC Python/contract implementation. The hackathon runtime uses BNB Smart Chain and excludes other-chain deployment workflows.
 

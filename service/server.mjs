@@ -1,12 +1,10 @@
 import {createServer} from 'node:http';
 import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {Interface} from 'ethers';
 import {ACTIVATION, AccessError, createAccess} from './access.mjs';
 import {createReceipts} from './receipts.mjs';
 
-const run=promisify(execFile);
 const root=fileURLToPath(new URL('../',import.meta.url));
 const iface=new Interface(['function hasAccess(address,uint256) view returns(bool)']);
 const MAX_BODY=128*1024;
@@ -71,16 +69,24 @@ export function createApi({access,receipts,analyze}) {
     });
 }
 
-async function runMarketReview({token,pool}) {
-    const args=['-m','decision_check.dex_review','--token',token];
-    if(pool!==undefined)args.push('--pool',pool);
-    try {
-        const {stdout}=await run(process.env.DECISION_CHECK_PYTHON||'python',args,
-            {cwd:root,timeout:35000,maxBuffer:1_000_000,windowsHide:true});
-        return JSON.parse(stdout);
-    } catch {
-        throw new AccessError('MARKET_REVIEW_UNAVAILABLE',503);
-    }
+async function runMarketReview(input) {
+    return new Promise((resolve,reject)=>{
+        const child=execFile(process.env.DECISION_CHECK_PYTHON||'python',
+            ['-m','decision_check.service_review'],
+            {cwd:root,timeout:35000,maxBuffer:1_000_000,windowsHide:true},
+            (error,stdout)=>{
+                try {
+                    const result=JSON.parse(stdout);
+                    if(!error) return resolve(result);
+                    if(error.code===2 && result.error) {
+                        return reject(new AccessError('REVIEW_INPUT_OR_DATA_REJECTED',422));
+                    }
+                } catch { /* Malformed output is a service failure. */ }
+                reject(new AccessError('MARKET_REVIEW_UNAVAILABLE',503));
+            });
+        child.stdin.on('error',()=>{}); // Process failure is handled by the callback.
+        child.stdin.end(JSON.stringify(input),'utf8');
+    });
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
