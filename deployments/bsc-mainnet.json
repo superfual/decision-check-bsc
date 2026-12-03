@@ -1,0 +1,17 @@
+{
+  "contract": "AgentIdActivation",
+  "chainId": 56,
+  "address": "0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D",
+  "deploymentMethod": "CREATE2",
+  "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+  "txHash": "0x5f560e0fe625487c22076f926d9cce060f05445985b748b164de955f040ac763",
+  "block": 137226889,
+  "receiptStatus": "success",
+  "runtimeBytecodeMatches": true,
+  "feeWei": "28773830341139",
+  "compiler": "0.8.24+commit.e11b9ed9",
+  "evmVersion": "paris",
+  "optimizer": false,
+  "sourceVerification": "pending",
+  "agentIdActivation": "pending"
+}
