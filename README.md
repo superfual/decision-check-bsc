@@ -14,7 +14,7 @@ Decision Check is a BNB Smart Chain dApp for Agent ID holders. It runs Wyckoff a
 
 ## Run locally
 
-Requires Node.js 20+ and Python 3.11+. Install dependencies with `npm ci`. Set `DECISION_CHECK_AUDIENCE=http://localhost:8080` and `DECISION_CHECK_RECEIPT_DIR` to a private absolute directory outside the repository. Run `npm start` and open [the local dApp](http://localhost:8080). The service checks its BSC RPC chain ID at startup. See the access runbook before exposing it publicly.
+Requires Node.js 20+ and Python 3.11+. Install dependencies with `npm install`. Set `DECISION_CHECK_AUDIENCE=http://localhost:8080` and `DECISION_CHECK_RECEIPT_DIR` to a private absolute directory outside the repository. Run `npm start` and open [the local dApp](http://localhost:8080). The service checks its BSC RPC chain ID at startup. See the access runbook before exposing it publicly.
 
 ```sh
 python -m unittest discover -s tests
