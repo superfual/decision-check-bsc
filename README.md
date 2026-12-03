@@ -47,3 +47,7 @@ Run the local EVM contract tests with `npm install` and `npm run test:contract`.
 See [provenance and scope](docs/PROVENANCE.md) for the source baseline and licensing.
 
 See [access and receipt API](docs/ACCESS-API.md) for the local service and its verification limits.
+
+## Interactive demo
+
+Open [the standalone demo](demo/index.html) locally to compare 500 USDT, 250 USDT and waiting with synthetic inputs and export an example receipt. See [the Binance authentication investigation](docs/BINANCE-AUTHENTICATION.md) for the live access blocker.
