@@ -1,5 +1,16 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    tokenSearchLabel:['Tên, mã hoặc địa chỉ token trên BSC','BSC token name, symbol or address','BSC 代币名称、符号或地址'],
+    chooseToken:['Chọn đúng token BSC','Choose the BSC token','选择正确的 BSC 代币'],
+    findToken:['Tìm token','Find token','搜索代币'],
+    tokenMatchesFound:['Chọn một token rồi bấm Phân tích.','Choose a token, then select Analyze.','选择代币后点击分析。'],
+    noTokenMatches:['Chưa tìm thấy token trên BSC. Thử từ khóa khác hoặc dán địa chỉ hợp đồng.','No BSC token found. Try another query or paste a contract address.','未找到 BSC 代币。请更换关键词或粘贴合约地址。'],
+    tokenSelected:['Đã chọn token. Bấm Phân tích để tiếp tục.','Token selected. Select Analyze to continue.','已选定代币。点击分析继续。'],
+    poolLiquidity:['Thanh khoản pool','Pool liquidity','池流动性'],
+    noLiquidity:['Chưa có dữ liệu thanh khoản','Liquidity unavailable','暂无流动性数据'],
+    marketCap:['Vốn hóa','Market cap','市值'],
+    TOKEN_SEARCH_UNAVAILABLE:['Tạm thời không tìm được token. Anh vẫn có thể dán địa chỉ hợp đồng.','Token search is temporarily unavailable. You can paste a contract address.','暂时无法搜索代币。仍可粘贴合约地址。'],
+    INVALID_TOKEN_QUERY:['Nhập tên hoặc mã token (tối đa 80 ký tự).','Enter a token name or symbol, up to 80 characters.','请输入代币名称或符号，最多 80 个字符。'],
   read: ["Kết quả dễ đọc","Market review","市场分析"],
   technical: ["Dữ liệu và quy tắc chi tiết","Technical evidence and rules","技术证据与规则"],
   watch: ["Cần theo dõi","What to watch","后续观察"],
@@ -199,13 +210,16 @@ if(!languages.includes(locale))locale='vi';
 const t=key=>messages[key]?.[languages.indexOf(locale)];
 const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key);};
 let latestReport;
+let tokenMatches=[];
 function translate(){
     document.documentElement.lang=locale;
     for(const element of document.querySelectorAll('[data-i18n]'))element.textContent=t(element.dataset.i18n);
     for(const element of document.querySelectorAll('[data-message]'))element.textContent=t(element.dataset.message);
     $('relinkNotice').textContent=t('relinkNotice');
     $('handle').placeholder=locale==='vi'?'ten.ai':'name.ai';
+    updateMarketAction();
     if(latestReport)renderReview(latestReport);
+    if(tokenMatches.length)renderTokenMatches();
 }
 $('locale').value=locale;
 $('locale').addEventListener('change',()=>{locale=$('locale').value;localStorage.setItem('decision-check-language',locale);translate();});
@@ -281,11 +295,56 @@ form('join','status',async()=>{
     return 'verified';
 });
 $('market').addEventListener('change',()=>{
+    tokenMatches=[];$('tokenMatches').hidden=true;
+    updateMarketAction();
     const cex=$('market').value==='CEX';$('tokenLabel').hidden=cex;$('symbolLabel').hidden=!cex;
 });
+function updateMarketAction(){
+    const searching=$('market').value==='DEX'&&!/^0x[0-9a-f]{40}$/i.test($('token').value.trim());
+    $('marketAction').textContent=t(searching?'findToken':'analyze');
+}
+$('token').addEventListener('input',()=>{
+    updateMarketAction();
+    tokenMatches=[];
+    $('tokenMatches').hidden=true;
+});
+
+function renderTokenMatches(){
+    const currency=new Intl.NumberFormat(locale,{style:'currency',currency:'USD',maximumFractionDigits:0});
+    $('tokenList').replaceChildren(...tokenMatches.map(token=>{
+        const item=document.createElement('li');
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=token.name+' ('+token.symbol+') · '+token.address.slice(0,10)+'…'+token.address.slice(-6);
+        button.title=token.address;
+        button.addEventListener('click',()=>{
+            $('token').value=token.address;
+            updateMarketAction();
+            tokenMatches=[];
+            $('tokenMatches').hidden=true;
+            say($('marketStatus'),'tokenSelected');
+        });
+        const detail=document.createElement('small');
+        const pool=token.poolLiquidityUsd===null?t('noLiquidity'):
+            t('poolLiquidity')+' '+token.pool+(token.dex?' · '+token.dex:'')+' · '+currency.format(token.poolLiquidityUsd);
+        detail.textContent=pool+(token.marketCapUsd===null?'':' · '+t('marketCap')+' '+currency.format(token.marketCapUsd));
+        item.append(button,detail);
+        return item;
+    }));
+    $('tokenMatches').hidden=tokenMatches.length===0;
+}
+
 form('analyze','marketStatus',async()=>{
     $('results').hidden=true;
     const market=$('market').value;
+    const query=$('token').value.trim();
+    if(market==='DEX'&&!/^0x[0-9a-f]{40}$/i.test(query)){
+        const found=await post('/tokens/search',{query},bearer);
+        if($('market').value!=='DEX'||$('token').value.trim()!==query)return 'INVALID_TOKEN_QUERY';
+        tokenMatches=found.tokens;
+        renderTokenMatches();
+        return tokenMatches.length?'tokenMatchesFound':'noTokenMatches';
+    }
     const report=await post('/analysis',market==='CEX'?{market,symbol:$('symbol').value.trim().toUpperCase()}:
         {market,token:$('token').value.trim()},bearer);
     latestReport=report;

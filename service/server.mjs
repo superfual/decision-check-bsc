@@ -5,6 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {Interface} from 'ethers';
 import {ACTIVATION, AccessError} from './access.mjs';
 import {createBrowserAccess} from './browser-access.mjs';
+import {searchBscTokens} from './token-search.mjs';
 import {createReceipts} from './receipts.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -64,6 +65,11 @@ export function createApi({access,receipts,analyze}) {
                 return reply(200,await (access.activation?access.authenticate({nonce,signature}):access.authenticate(nonce,signature)));
             }
             const token=req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]+)$/)?.[1];
+            if(req.method==='POST' && path==='/tokens/search'){
+                await access.owner(token);
+                const {query}=await readBody(req);
+                return reply(200,await searchBscTokens(query));
+            }
             if(req.method==='POST' && path==='/analysis'){
                 const wallet=await access.owner(token);
                 const input=await readBody(req);
