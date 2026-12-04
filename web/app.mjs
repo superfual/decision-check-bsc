@@ -1,5 +1,17 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    spotChoose:['Chọn cặp giao dịch','Choose a trading pair','选择交易对'],
+    spotFound:['Chọn cặp giá muốn xem, rồi bấm Phân tích.','Choose a pair, then select Analyze.','选择交易对后点击分析。'],
+    spotEmpty:['Không tìm thấy cặp Spot đang giao dịch. Hãy thử mã khác.','No active Spot pair found. Try a different symbol.','未找到正在交易的现货交易对，请尝试其他代码。'],
+    spotSelected:['Đã chọn cặp. Bấm Phân tích để tiếp tục.','Pair selected. Select Analyze to continue.','已选择交易对。点击分析继续。'],
+    INVALID_CEX_SYMBOL:['Nhập mã coin hoặc mã cặp Spot, ví dụ BNB hoặc BNBUSDT.','Enter a coin or Spot symbol, such as BNB or BNBUSDT.','请输入币种或现货交易对，例如 BNB 或 BNBUSDT。'],
+    SPOT_LOOKUP_UNAVAILABLE:['Tạm thời không tra được danh sách cặp Spot. Hãy thử lại sau.','Spot pair lookup is temporarily unavailable. Try again shortly.','暂时无法查询现货交易对，请稍后重试。'],
+    bottomChip:['Đáy gần nhất','Latest observed low','最近已观察低点'],
+    bottomPrompt:['Đáy cấu trúc gần nhất đã quan sát được là bao nhiêu?','What is the latest observed swing low?','最近已观察到的结构低点是多少？'],
+    bottomFound:['Đáy cấu trúc gần nhất SMC ghi nhận ở khung {tf} là {price}. Đây là mức đã quan sát trên nến đóng. DApp chưa thể xác định đáy tương lai.','The latest SMC swing low on {tf} is {price}, observed on closed candles. The future bottom is unknown.','SMC 在 {tf} 周期已收盘 K 线中记录的最近结构低点是 {price}。未来底部尚无法确定。'],
+    bottomUnknown:['SMC chưa ghi nhận đáy cấu trúc đủ rõ trong dữ liệu đang xét. DApp chưa thể xác định đáy tương lai.','SMC found no clear swing low in this dataset. The future bottom is unknown.','SMC 在当前数据中尚未发现明确的结构低点。未来底部尚无法确定。'],
+    agentPreview:['Hãy dùng skill Binance Agentic Wallet chính thức để xem trước đúng lời gọi BSC này. Giữ nguyên toàn bộ dữ liệu liên kết. Hỏi tôi trước khi thực thi. Sau khi xác nhận, trả mã giao dịch.','Preview this exact BSC contract call using the official Binance Agentic Wallet skill. Preserve the full calldata. Ask me to confirm before execution. Return the transaction hash afterward.','使用官方币安 Agentic Wallet 技能预览此 BSC 合约调用，保留完整调用数据。执行前请征得我的确认，之后返回交易哈希。'],
+    pilotPreview:['Chỉ xem trước. Không ký hoặc phát giao dịch. Báo kết quả mô phỏng và cho biết có hiển thị toàn bộ dữ liệu gọi hay không.','Preview only. Do not sign or broadcast. Report the simulation and whether full calldata is shown.','仅预览，不签名或广播。请报告模拟结果，并说明是否显示完整调用数据。'],
     questionLabel:['Bạn muốn kiểm tra điều gì?','What would you like to check?','你想检查什么？'],
     questionHelp:['Có thể để trống để xem tổng quan. Wyckoff đọc diễn biến trong vùng giá. SMC kiểm tra quét giá và phá cấu trúc.','Leave blank for an overview. Wyckoff reads range behavior. SMC checks sweeps and structure breaks.','留空可查看概览。Wyckoff 分析区间走势，SMC 检查扫盘与结构突破。'],
     reversalChip:['Đảo chiều','Reversal','反转'],
@@ -235,8 +247,12 @@ const languages=['vi','en','zh-Hans'];
 let locale=localStorage.getItem('decision-check-language') ?? 'vi';
 if(!languages.includes(locale))locale='vi';
 const t=key=>messages[key]?.[languages.indexOf(locale)];
-const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key);};
+const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key)??'';};
 let latestReport;
+let spotMatches=[];
+let questionTemplate;
+let reviewedTemplate;
+let activationPayload;
 let reviewedQuestion;
 let reviewedMarket;
 let tokenMatches=[];
@@ -247,11 +263,19 @@ function translate(){
     $('relinkNotice').textContent=t('relinkNotice');
     $('handle').placeholder=locale==='vi'?'ten.ai':'name.ai';
     updateMarketAction();
+    if(questionTemplate)$('reviewQuestion').value=t(questionTemplate);
+    if(activationPayload)renderActivationRequest();
     if(latestReport)renderReview(latestReport);
+    if(spotMatches.length)renderSpotMatches();
     if(tokenMatches.length)renderTokenMatches();
 }
 $('locale').value=locale;
 $('locale').addEventListener('change',()=>{locale=$('locale').value;localStorage.setItem('decision-check-language',locale);translate();});
+window.addEventListener('storage',event=>{
+    if(event.key==='decision-check-language'&&languages.includes(event.newValue)){
+        locale=event.newValue;$('locale').value=locale;translate();
+    }
+});
 translate();
 const pilotRelink=new URLSearchParams(location.search).get('mode')==='relink';
 const enrollmentMode=pilotRelink?{mode:'relink'}:{};
@@ -292,6 +316,9 @@ function form(id,statusId,run){
         finally{button.disabled=false;}
     });
 }
+function renderActivationRequest(){
+    $('call').value=t(pilotRelink?'pilotPreview':'agentPreview')+'\n'+JSON.stringify(activationPayload,null,2);
+}
 form('link','status',async()=>{
     const wallet=$('wallet').value.trim(),handle=$('handle').value.trim().toLowerCase().replace(/\.ai$/,'');
     let next=linked;
@@ -304,8 +331,8 @@ form('link','status',async()=>{
     }
     const plan=await post('/auth/activation',{wallet,handle,publicKey:next.publicKey,...enrollmentMode});
     await dbSet(next);linked=next;$('tx').value=linked.txHash??'';
-    const agentRequest=pilotRelink?'Preview only. Do not sign or broadcast. Report the simulation and whether the full calldata is shown.':'Preview this exact BSC contract call with the official Binance Agentic Wallet skill. Keep the appended browser commitment. Ask me to confirm before execution. After confirmation return the transaction hash.';
-    $('call').value=agentRequest+'\n'+JSON.stringify({from:wallet,...plan},null,2);
+    activationPayload={from:wallet,...plan};
+    renderActivationRequest();
     $('instructions').hidden=false;
     return pilotRelink?'pilotPrepared':'prepared';
 });
@@ -343,6 +370,7 @@ form('join','status',async()=>{
 });
 $('market').addEventListener('change',()=>{
     tokenMatches=[];$('tokenMatches').hidden=true;
+    spotMatches=[];$('spotMatches').hidden=true;
     updateMarketAction();
     const cex=$('market').value==='CEX';$('tokenLabel').hidden=cex;$('symbolLabel').hidden=!cex;
 });
@@ -381,9 +409,32 @@ function renderTokenMatches(){
     $('tokenMatches').hidden=tokenMatches.length===0;
 }
 
+$('symbol').addEventListener('input',()=>{
+    spotMatches=[];
+    $('spotMatches').hidden=true;
+});
+$('reviewQuestion').addEventListener('input',()=>{questionTemplate=undefined;});
+function renderSpotMatches(){
+    $('spotList').replaceChildren(...spotMatches.map(pair=>{
+        const item=document.createElement('li');
+        const choice=document.createElement('button');
+        choice.type='button';
+        choice.textContent=pair.baseAsset+' / '+pair.quoteAsset;
+        choice.addEventListener('click',()=>{
+            $('symbol').value=pair.symbol;
+            spotMatches=[];
+            $('spotMatches').hidden=true;
+            say($('marketStatus'),'spotSelected');
+        });
+        item.append(choice);
+        return item;
+    }));
+    $('spotMatches').hidden=spotMatches.length===0;
+}
 for(const button of document.querySelectorAll('[data-question]')){
     button.addEventListener('click',()=>{
-        $('reviewQuestion').value=t(button.dataset.question);
+        questionTemplate=button.dataset.question;
+        $('reviewQuestion').value=t(questionTemplate);
         $('reviewQuestion').focus();
     });
 }
@@ -402,10 +453,23 @@ form('analyze','marketStatus',async()=>{
         return tokenMatches.length?'tokenMatchesFound':'noTokenMatches';
     }
     const question=$('reviewQuestion').value.trim();
-    const report=await post('/analysis',market==='CEX'?{market,symbol:$('symbol').value.trim().toUpperCase()}:
+    const template=questionTemplate;
+    let symbol;
+    if(market==='CEX'){
+        const input=$('symbol').value.trim();
+        const found=await post('/spot/lookup',{query:input},bearer);
+        if($('market').value!=='CEX'||$('symbol').value.trim()!==input)return '';
+        if(!found.exact){
+            spotMatches=found.pairs;renderSpotMatches();
+            return spotMatches.length?'spotFound':'spotEmpty';
+        }
+        symbol=found.exact;
+    }
+    const report=await post('/analysis',market==='CEX'?{market,symbol}:
         {market,token:query},bearer);
     latestReport=report;
     reviewedQuestion=question;
+    reviewedTemplate=template;
     reviewedMarket=market==='DEX'?{venue:'BSC DEX',chainId:56,token:query}:{venue:'Binance Spot',pair:report.snapshot.symbol};
     $('walletNext').hidden=market!=='DEX';
     renderReview(report);
@@ -415,7 +479,7 @@ form('analyze','marketStatus',async()=>{
 
 function renderReview(report){
     const {snapshot,wyckoff,smc}=report;
-    renderQuestion(reviewedQuestion,wyckoff,smc);
+    renderQuestion(reviewedTemplate?t(reviewedTemplate):reviewedQuestion,wyckoff,smc);
     const sideLabel=side=>t(side==='BULLISH'?'up':'down');
     const direction=brain=>['BULLISH','BEARISH'].find(side=>brain.directions?.[side]?.pass===true);
     const w=direction(wyckoff),s=direction(smc);
@@ -459,6 +523,13 @@ function renderQuestion(question,wyckoff,smc){
     $('questionAnswer').hidden=!question;
     if(!question)return;
     let key='questionFallback';
+    if(/đáy bao nhiêu|đáy (cấu trúc|gần nhất)|mức đáy|swing low|bottom|低点|底部/i.test(question)){
+        const low=smc.evidence?.latest_swing_low?.price;
+        $('questionAnswer').textContent=smc.status==='ANALYZED'&&Number.isFinite(low)&&low>0&&smc.analysis_timeframe
+            ?t('bottomFound').replace('{tf}',smc.analysis_timeframe).replace('{price}',new Intl.NumberFormat(locale,{maximumSignificantDigits:10}).format(low))
+            :t('bottomUnknown');
+        return;
+    }
     if(/đảo chiều|reversal|反转|quét đáy/i.test(question)){
         key=wyckoff.status!=='ANALYZED'?'unavailable':
             wyckoff.evidence?.events?.some(event=>event.code==='SPRING')?'reversalSeen':'reversalMissing';

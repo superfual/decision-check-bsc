@@ -42,3 +42,35 @@ export async function searchBscTokens(query){
         return {source:'DEX Screener',tokens:rankBscTokens(term,pairs)};
     }catch{throw new AccessError('TOKEN_SEARCH_UNAVAILABLE',503);}
 }
+
+let spotCatalog;
+let catalogRequest;
+
+async function getSpotCatalog(){
+    if(spotCatalog?.expiresAt>Date.now())return spotCatalog.symbols;
+    catalogRequest??=fetch('https://data-api.binance.vision/api/v3/exchangeInfo',{signal:AbortSignal.timeout(8000)})
+        .then(async response=>{
+            if(!response.ok)throw new Error();
+            const {symbols}=await response.json();
+            if(!Array.isArray(symbols))throw new Error();
+            const active=symbols.filter(row=>row.status==='TRADING'&&row.isSpotTradingAllowed===true);
+            spotCatalog={symbols:active,expiresAt:Date.now()+300000};
+            return active;
+        }).finally(()=>{catalogRequest=undefined;});
+    return catalogRequest;
+}
+
+export async function findSpotPairs(query){
+    if(typeof query!=='string'||query.length>40)throw new AccessError('INVALID_CEX_SYMBOL',400);
+    const term=query.trim().toUpperCase().replace(/[/_-]/g,'');
+    if(!/^[\p{L}\p{N}]{1,32}$/u.test(term))throw new AccessError('INVALID_CEX_SYMBOL',400);
+    try{
+        const symbols=await getSpotCatalog();
+        if(symbols.some(row=>row.symbol===term))return {exact:term,pairs:[]};
+        const pairs=symbols.filter(row=>row.baseAsset===term||row.symbol.startsWith(term))
+            .sort((a,b)=>Number(b.baseAsset===term)-Number(a.baseAsset===term)||
+                Number(b.quoteAsset==='USDT')-Number(a.quoteAsset==='USDT')||a.symbol.localeCompare(b.symbol))
+            .slice(0,12).map(({symbol,baseAsset,quoteAsset})=>({symbol,baseAsset,quoteAsset}));
+        return {exact:null,pairs};
+    }catch{throw new AccessError('SPOT_LOOKUP_UNAVAILABLE',503);}
+}

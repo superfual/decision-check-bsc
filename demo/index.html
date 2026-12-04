@@ -24,5 +24,6 @@ function render(){
 }
 language.addEventListener('change',()=>{localStorage.setItem('decision-check-language',language.value);render();});
 market.addEventListener('change',render);
+window.addEventListener('storage',event=>{if(event.key==='decision-check-language'&&Object.hasOwn(copy,event.newValue)){language.value=event.newValue;render();}});
 render();
 </script></body></html>
