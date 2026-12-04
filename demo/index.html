@@ -1,95 +1,28 @@
-<!doctype html>
-<html lang="vi">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decision Check · BSC</title>
-<style>
-:root{color-scheme:dark;--bg:#0d141d;--panel:#14202d;--line:#293948;--ink:#f1f6f8;--muted:#abbcca;--teal:#75e4c0;--amber:#f7c578;--red:#ffaaa6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:32px 24px 60px}
-header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{font-weight:750;letter-spacing:.04em}.badge{color:var(--teal);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
-h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;margin:32px 0 12px}h2{font-size:1.25rem;margin:0 0 10px}h3{font-size:1rem;margin:0 0 8px}p{margin:0 0 11px}.muted,small{color:var(--muted)}.about{max-width:760px}.fee{color:var(--teal)}
-section{margin-top:24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}label{font-size:14px;color:var(--muted)}select,input,button{font:inherit;color:var(--ink);border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:9px 11px}select,input{width:100%;margin-top:5px}button{cursor:pointer;border-color:var(--teal);color:var(--teal)}button:hover,button:focus-visible{background:#18372f}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:660px}td,th{border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top}th{color:var(--muted);font-weight:550;font-size:14px}.pass{color:var(--teal)}.wait{color:var(--amber)}.fail{color:var(--red)}.summary{margin-top:15px}.receipt-head{display:flex;justify-content:space-between;gap:12px;align-items:center}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}a{color:var(--teal)}.bound{padding-top:12px}.num{font-variant-numeric:tabular-nums}
-@media(max-width:700px){main{padding:21px 15px 40px}.grid,.controls{grid-template-columns:1fr 1fr}.receipt-head{align-items:flex-start;flex-direction:column}}@media(max-width:450px){.grid,.controls{grid-template-columns:1fr}}
-</style>
-<main>
-<header><div class="brand">DECISION CHECK · BSC</div><div class="badge">Demo dữ liệu mẫu</div></header>
-<h1>Kiểm tra trước khi quyết định</h1>
-<p class="about muted">Wyckoff và SMC giải thích bằng chứng thị trường. Portfolio Insider kiểm tra từng phương án với giới hạn người dùng đặt.</p>
-<p class="fee">Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.</p>
-
-<section class="grid" aria-label="Bằng chứng thị trường">
-<article class="card"><h3>Wyckoff · Bối cảnh H4</h3><p>Giá lấy lại vùng sau khi quét đáy.</p><p class="muted">Bối cảnh H4 của ví dụ vẫn giảm. Dấu hiệu hồi chưa đủ để xác nhận đảo chiều H4.</p></article>
-<article class="card"><h3>SMC · Thời điểm H1</h3><p id="smc" aria-live="polite"></p><p class="muted">Mức phá tham chiếu 1,00. Giả lập trạng thái retest và bằng chứng thanh khoản bên dưới.</p></article>
-</section>
-
-<section class="card" aria-label="So sánh phương án">
-<h2>Portfolio Insider</h2>
-<p class="muted">Kịch bản giá giảm 10% với các tài sản khác giữ nguyên. Bỏ qua phí và trượt giá. Khả năng thực hiện từ ví chưa được kiểm tra.</p>
-<div class="controls">
-<label>Vị thế hiện tại (USDT)<select id="holding"><option value="300">300</option><option value="450">450</option></select></label>
-<label>Ngân sách lỗ (USDT)<input id="budget" type="number" min="0" max="1000000" step="0.01" value="60"></label>
-<label>Trạng thái retest H1<select id="retest"><option value="waiting">Đang chờ</option><option value="confirmed">Đạt theo giá</option><option value="failed">Thất bại</option></select></label>
-<label>Bằng chứng thanh khoản<select id="liquidity"><option value="unknown">Chưa xác minh</option><option value="sufficient">Đủ trong ví dụ</option></select></label>
-</div>
-<div class="scroll"><table><thead><tr><th>Phương án</th><th>Lỗ từ lệnh mới</th><th>Lỗ danh mục</th><th>So với ngân sách</th><th>Kết luận theo quy tắc</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p id="summary" class="summary" aria-live="polite"></p>
-</section>
-
-<section class="card">
-<div class="receipt-head"><div><h2>Decision Receipt mẫu</h2><p class="muted">Ghi lại giả định và kết quả để đối chiếu. Tệp mẫu nằm trên thiết bị của anh.</p></div><button type="button" id="export">Tải receipt mẫu</button></div>
-<p class="bound muted">Phân tích thật và lịch sử riêng cần xác thực Binance Agentic Wallet. Luồng này đang chờ xác minh tương thích.</p>
-<a href="https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code" target="_blank" rel="noopener noreferrer">Xem contract Agent ID đã xác minh trên BSC</a>
-</section>
-</main>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const prices=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
-const money=cents=>prices.format(cents/100)+' USDT';
-const fields=['holding','budget','retest','liquidity'];
-let state;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decision Check BSC · Demo</title><style>
+:root{color-scheme:dark;--panel:#142334;--line:#30485b;--a:#84f4cc;--m:#b6c8d6}*{box-sizing:border-box}body{margin:0;background:#0c1521;color:#f4f8fa;font:16px/1.55 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:34px 20px 70px}header{border-bottom:1px solid var(--line);padding-bottom:16px;display:flex;justify-content:space-between;gap:10px}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:28px 0 10px}h2{font-size:21px;margin:0 0 12px}p{margin:0 0 12px}.muted{color:var(--m)}.fee{color:var(--a)}section{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;margin-top:18px}label{display:block;margin:10px 0;color:var(--m)}input,select,button,textarea{display:block;font:inherit;border:1px solid var(--line);border-radius:7px;background:#101b26;color:#fff;padding:8px 11px}input,select,textarea{width:100%;margin-top:4px}button{margin-top:12px;cursor:pointer;border-color:var(--a);color:var(--a)}button:disabled{opacity:.55;cursor:wait}textarea{min-height:110px}a{color:var(--a)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:var(--m)}[hidden]{display:none!important}.err{color:#ffa7a3}
+</style></head><body><main><header><a href="/" id="back">Về dApp</a><select id="language" aria-label="Language" style="width:auto"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></header><h1 id="title">Demo Wyckoff và SMC</h1><p id="note" class="muted">Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.</p><label><span id="marketLabel">Thị trường</span><select id="market"><option value="spot">Binance Spot · BNBUSDT</option><option value="dex">BSC DEX · WBNB</option></select></label><section><h2 id="contextTitle">H4 · Bối cảnh</h2><p id="context"></p></section><section><h2>Wyckoff · H1</h2><p id="wyckoff"></p><h2>SMC · H1</h2><p id="smc"></p></section><section><h2 id="watchTitle">Điều kiện theo dõi</h2><p id="watch"></p></section></main><script>
+const copy={
+vi:{labels:['Về dApp','Demo Wyckoff và SMC','Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.','Thị trường','H4 · Bối cảnh','Điều kiện theo dõi'],
+spot:['Giá vẫn ở trong biên H4.','Giá quét đáy rồi đóng trở lại trong biên. Có dấu hiệu spring.','Nến H1 chưa đóng trên đỉnh gần nhất. Đảo chiều chưa được xác nhận.','Theo dõi nến H1 đóng trên đỉnh gần nhất và phản ứng khi giá quay lại vùng đó.'],
+dex:['Giá hồi sau khi quét đáy H4.','Giá quay lại trong biên sau cú quét. Thanh khoản lịch sử còn thiếu nên bằng chứng spring còn yếu.','Nến H1 đã đóng trên đỉnh gần nhất. Vùng phá vỡ chưa được kiểm tra lại.','Theo dõi lần kiểm tra lại vùng phá vỡ và xác minh thanh khoản trước khi xác nhận.']},
+en:{labels:['Back to the dApp','Wyckoff and SMC demo','Illustrative scenarios with synthetic data. No wallet connection needed.','Market','H4 · Context','Conditions to watch'],
+spot:['Price remains inside the H4 range.','Price swept the low and closed back inside the range, suggesting a possible spring.','H1 has yet to close above the recent swing high. A reversal is unconfirmed.','Watch for an H1 close above the recent high and the reaction on a retest.'],
+dex:['Price rebounded after sweeping the H4 low.','Price reclaimed the range. Missing historical liquidity makes the spring evidence weak.','An H1 candle closed above the recent high. The breakout level has yet to be retested.','Watch the retest and verify liquidity before confirming the breakout.']},
+'zh-Hans':{labels:['返回应用','Wyckoff 与 SMC 演示','场景使用模拟数据，无需连接钱包。','市场','H4 · 市场背景','观察条件'],
+spot:['价格仍在 H4 区间内。','价格扫过低点后收回区间内，出现潜在的弹簧信号。','H1 尚未收于近期波段高点上方，反转尚未确认。','关注 H1 能否收于近期高点上方，以及回踩时的反应。'],
+dex:['价格扫过 H4 低点后反弹。','价格收回区间内。由于缺少历史流动性数据，弹簧信号的证据较弱。','H1 已收于近期高点上方，突破区域尚未回踩。','观察突破区域的回踩，并核实流动性后再确认突破。']}};
+const byId=id=>document.getElementById(id);
+const language=byId('language'),market=byId('market');
+const stored=localStorage.getItem('decision-check-language');
+language.value=Object.hasOwn(copy,stored)?stored:'vi';
+function show(ids,values){ids.forEach((id,i)=>{byId(id).textContent=values[i];});}
 function render(){
-  const holding=Number($('holding').value), raw=$('budget').value, budget=Math.round(Number(raw)*100);
-  const retest=$('retest').value, liquidity=$('liquidity').value;
-  const market=retest==='failed'?'Retest H1 thất bại.':retest==='waiting'?'H1 đã đóng qua đỉnh. Đang chờ retest.':
-    liquidity==='unknown'?'Retest đạt theo giá. Thanh khoản tại cú phá chưa xác minh.':
-    'Thiết lập H1 đạt trong ví dụ. Bối cảnh H4 vẫn giảm.';
-  $('smc').textContent=market;
-  $('rows').replaceChildren(); state=null;
-  if(raw.trim()===''||!$('budget').validity.valid){
-    $('summary').textContent='Nhập ngân sách lỗ hợp lệ để so phương án.';$('export').disabled=true;return;
-  }
-  const alternatives=[500,250,0].map(amount=>{
-    const incremental=amount*10, total=(holding+amount)*10, remaining=budget-total;
-    const decision=remaining<0?'Vượt ngân sách':amount===0?'Giữ vị thế hiện tại':retest==='failed'?
-      'Điều kiện thị trường thất bại':retest!=='confirmed'||liquidity!=='sufficient'?'Chờ bằng chứng thị trường':'Đạt điều kiện trong ví dụ';
-    return {amount,incremental,total,remaining,decision};
-  });
-  for(const a of alternatives){
-    const row=document.createElement('tr');
-    const values=[a.amount?'Mua '+a.amount+' USDT':'Chờ',money(a.incremental),money(a.total),
-      (a.remaining<0?'Vượt ':'Còn dư ')+money(Math.abs(a.remaining)),a.decision];
-    for(const [i,value] of values.entries()){
-      const cell=document.createElement('td');cell.textContent=value;
-      if(i===3)cell.className=a.remaining<0?'fail num':'pass num';
-      if(i===4)cell.className=/Vượt|thất bại/.test(a.decision)?'fail':a.decision.startsWith('Chờ')?'wait':'pass';
-      row.append(cell);
-    } $('rows').append(row);
-  }
-  const smaller=alternatives[1];
-  $('summary').textContent='Giảm từ 500 xuống 250 USDT giảm lỗ giả định từ lệnh mới '+money(alternatives[0].incremental-smaller.incremental)+
-    '. Phương án 250 '+(smaller.remaining<0?'vẫn vượt ngân sách '+money(-smaller.remaining):'còn dư địa '+money(smaller.remaining))+'.';
-  $('export').disabled=false;
-  state={schema:'decision-check.demo-receipt.v1',kind:'SYNTHETIC_DEMO',holdingUsdt:holding,budgetCents:budget,
-    shockPct:10,retest,liquidity,market,alternatives};
+  document.documentElement.lang=language.value;
+  const selected=copy[language.value];
+  show(['back','title','note','marketLabel','contextTitle','watchTitle'],selected.labels);
+  show(['context','wyckoff','smc','watch'],selected[market.value]);
 }
-for(const name of fields) $(name).addEventListener('input',render);
-$('export').addEventListener('click',()=>{
-  if(!state)return;
-  const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
-  const link=document.createElement('a');link.href=url;link.download='decision-check-demo-receipt.json';link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+language.addEventListener('change',()=>{localStorage.setItem('decision-check-language',language.value);render();});
+market.addEventListener('change',render);
 render();
-</script>
-</html>
+</script></body></html>
