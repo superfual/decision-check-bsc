@@ -1,5 +1,19 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    questionLabel:['Bạn muốn kiểm tra điều gì?','What would you like to check?','你想检查什么？'],
+    questionHelp:['Có thể để trống để xem tổng quan. Wyckoff đọc diễn biến trong vùng giá. SMC kiểm tra quét giá và phá cấu trúc.','Leave blank for an overview. Wyckoff reads range behavior. SMC checks sweeps and structure breaks.','留空可查看概览。Wyckoff 分析区间走势，SMC 检查扫盘与结构突破。'],
+    reversalChip:['Đảo chiều','Reversal','反转'],
+    breakoutChip:['Phá vỡ / kiểm tra lại','Breakout / retest','突破与回踩'],
+    purchaseChip:['Kiểm tra trước khi mua','Before buying','买入前检查'],
+    reversalPrompt:['Đã đủ bằng chứng đảo chiều sau khi quét đáy chưa?','Is there enough evidence of a reversal after the sweep?','扫过低点后，有足够证据确认反转吗？'],
+    breakoutPrompt:['Giá đã phá vỡ cấu trúc chưa? Có cần chờ kiểm tra lại vùng giá không?','Has price broken structure? Is a retest still needed?','价格是否已突破结构？还需要等待回踩吗？'],
+    purchasePrompt:['Trước khi mua, tín hiệu nào đang ủng hộ và điều kiện nào còn thiếu?','Before buying, what supports the setup and what is still missing?','买入前，有哪些支持信号，哪些条件还未满足？'],
+    reversalSeen:['Wyckoff tìm thấy dấu hiệu quét đáy rồi hồi vào vùng giá trong cửa sổ phân tích.','Wyckoff detected a sweep below the range and a recovery within the analysis window.','Wyckoff 在分析窗口内发现价格扫过区间低点后回到区间。'],
+    reversalMissing:['Wyckoff chưa tìm thấy dấu hiệu quét đáy rồi hồi vào vùng giá theo bộ quy tắc này.','Wyckoff did not detect a sweep below the range followed by a recovery under these rules.','按当前规则，Wyckoff 尚未检测到下扫区间低点后收回的迹象。'],
+    breakoutSeen:['SMC tìm thấy ít nhất một cú phá cấu trúc có nến đóng vượt mức trong cửa sổ phân tích.','SMC detected at least one structure break confirmed by a candle close within the analysis window.','SMC 在分析窗口内检测到至少一次由收盘确认的结构突破。'],
+    breakoutMissing:['SMC chưa tìm thấy cú phá cấu trúc được xác nhận bằng nến đóng trong cửa sổ phân tích.','SMC detected no structure break confirmed by a candle close within the analysis window.','SMC 在分析窗口内尚未检测到由收盘确认的结构突破。'],
+    purchaseFocus:['Đối chiếu nhận định của hai phương pháp với các điều kiện cần theo dõi bên dưới trước khi quyết định.','Compare both methods with the conditions to watch below before deciding.','决定前，请对照两种方法的判断与下方观察条件。'],
+    questionFallback:['Báo cáo tổng quan bên dưới. Các gợi ý trên hỗ trợ tập trung vào đảo chiều, phá vỡ hoặc kiểm tra trước khi mua.','The overview is below. Use the suggested questions to focus on reversals, breakouts or a pre-buy check.','下方提供概览。可用建议问题聚焦反转、突破或买入前检查。'],
     copyWatch:['Sao chép điều kiện theo dõi','Copy conditions to watch','复制观察条件'],
     walletNext:['Chuẩn bị xem trước trong Agentic Wallet','Prepare an Agentic Wallet preview','准备 Agentic Wallet 预览'],
     quoteGuide:['Nhập lượng và tài sản anh muốn dùng để mua. Yêu cầu chỉ để xem giá và phí.','Enter the amount and asset you want to spend. The request is for a quote and fee preview only.','输入计划支付的数量和资产。该请求仅用于预览报价和费用。'],
@@ -223,6 +237,7 @@ if(!languages.includes(locale))locale='vi';
 const t=key=>messages[key]?.[languages.indexOf(locale)];
 const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key);};
 let latestReport;
+let reviewedQuestion;
 let reviewedMarket;
 let tokenMatches=[];
 function translate(){
@@ -366,6 +381,12 @@ function renderTokenMatches(){
     $('tokenMatches').hidden=tokenMatches.length===0;
 }
 
+for(const button of document.querySelectorAll('[data-question]')){
+    button.addEventListener('click',()=>{
+        $('reviewQuestion').value=t(button.dataset.question);
+        $('reviewQuestion').focus();
+    });
+}
 form('analyze','marketStatus',async()=>{
     $('results').hidden=true;
     $('handoffText').hidden=true;
@@ -380,9 +401,11 @@ form('analyze','marketStatus',async()=>{
         renderTokenMatches();
         return tokenMatches.length?'tokenMatchesFound':'noTokenMatches';
     }
+    const question=$('reviewQuestion').value.trim();
     const report=await post('/analysis',market==='CEX'?{market,symbol:$('symbol').value.trim().toUpperCase()}:
         {market,token:query},bearer);
     latestReport=report;
+    reviewedQuestion=question;
     reviewedMarket=market==='DEX'?{venue:'BSC DEX',chainId:56,token:query}:{venue:'Binance Spot',pair:report.snapshot.symbol};
     $('walletNext').hidden=market!=='DEX';
     renderReview(report);
@@ -392,6 +415,7 @@ form('analyze','marketStatus',async()=>{
 
 function renderReview(report){
     const {snapshot,wyckoff,smc}=report;
+    renderQuestion(reviewedQuestion,wyckoff,smc);
     const sideLabel=side=>t(side==='BULLISH'?'up':'down');
     const direction=brain=>['BULLISH','BEARISH'].find(side=>brain.directions?.[side]?.pass===true);
     const w=direction(wyckoff),s=direction(smc);
@@ -427,6 +451,24 @@ function renderReview(report){
         return item;
     }));
     $('rawReport').textContent=JSON.stringify({wyckoff,smc,dex_confirmation:report.dex_confirmation},null,2);
+}
+
+function renderQuestion(question,wyckoff,smc){
+    $('questionAsked').textContent=question??'';
+    $('questionAsked').hidden=!question;
+    $('questionAnswer').hidden=!question;
+    if(!question)return;
+    let key='questionFallback';
+    if(/đảo chiều|reversal|反转|quét đáy/i.test(question)){
+        key=wyckoff.status!=='ANALYZED'?'unavailable':
+            wyckoff.evidence?.events?.some(event=>event.code==='SPRING')?'reversalSeen':'reversalMissing';
+    }else if(/phá|kiểm tra lại vùng|breakout|break structure|broken structure|retest|突破|回踩/i.test(question)){
+        key=smc.status!=='ANALYZED'?'unavailable':
+            smc.evidence?.events?.some(event=>event.confirmation==='CLOSE')?'breakoutSeen':'breakoutMissing';
+    }else if(/mua|buy|买/i.test(question)){
+        key='purchaseFocus';
+    }
+    $('questionAnswer').textContent=t(key);
 }
 
 async function copyHandoff(text){
