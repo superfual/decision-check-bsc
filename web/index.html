@@ -2,17 +2,17 @@
 <style>
 :root{color-scheme:dark;--panel:#142334;--line:#30485b;--a:#84f4cc;--m:#b6c8d6}*{box-sizing:border-box}body{margin:0;background:#0c1521;color:#f4f8fa;font:16px/1.55 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:34px 20px 70px}header{border-bottom:1px solid var(--line);padding-bottom:16px;display:flex;justify-content:space-between;gap:10px}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:28px 0 10px}h2{font-size:21px;margin:0 0 12px}p{margin:0 0 12px}.muted{color:var(--m)}.fee{color:var(--a)}section{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;margin-top:18px}label{display:block;margin:10px 0;color:var(--m)}input,select,button,textarea{display:block;font:inherit;border:1px solid var(--line);border-radius:7px;background:#101b26;color:#fff;padding:8px 11px}input,select,textarea{width:100%;margin-top:4px}button{margin-top:12px;cursor:pointer;border-color:var(--a);color:var(--a)}button:disabled{opacity:.55;cursor:wait}textarea{min-height:110px}a{color:var(--a)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:var(--m)}[hidden]{display:none!important}.err{color:#ffa7a3}
 </style>
-<main><header><strong>DECISION CHECK · BSC</strong><a href="https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code">Contract BSC</a></header>
-<h1>Đọc thị trường trước khi quyết định</h1><p class="muted">So sánh bằng chứng Wyckoff và SMC trên Binance Spot hoặc DEX BSC.</p><p class="fee">Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.</p>
-<section><h2>Liên kết Agent ID</h2><p>Chuẩn bị yêu cầu tại đây. Sau đó dùng AI Agent và Binance Agentic Wallet chính thức để xem trước và xác nhận giao dịch.</p>
-<form id="link"><label>Địa chỉ Agentic Wallet trên BSC<input id="wallet" required placeholder="0x…" autocomplete="off"></label><label>Agent ID<input id="handle" required placeholder="ten.ai" autocomplete="off"></label><button>Tạo yêu cầu kích hoạt</button></form>
-<div id="instructions" hidden><label>Nội dung gửi cho AI Agent<textarea id="call" readonly></textarea></label><button id="copy" type="button">Sao chép yêu cầu</button></div>
-<form id="join"><label>Mã giao dịch kích hoạt đã xác nhận<input id="tx" required placeholder="0x…" autocomplete="off"></label><button>Mở phân tích</button></form><p id="status" role="status"></p></section>
-<section id="marketPane" hidden><h2>Wyckoff và SMC</h2><form id="analyze">
-<label>Thị trường<select id="market"><option value="DEX">DEX trên BSC</option><option value="CEX">Binance Spot</option></select></label>
-<label id="tokenLabel">Địa chỉ token trên BSC<input id="token" value="0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"></label>
-<label id="symbolLabel" hidden>Cặp trên Binance Spot<input id="symbol" value="BNBUSDT"></label>
-<button>Phân tích</button></form><p id="marketStatus" role="status"></p>
+<main><header><label><select id="locale" aria-label="Language"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></label><strong>DECISION CHECK · BSC</strong><a href="https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code"><span data-i18n="contract">Contract BSC</span></a></header>
+<h1><span data-i18n="title">Đọc thị trường trước khi quyết định</span></h1><p class="muted"><span data-i18n="intro">So sánh bằng chứng Wyckoff và SMC trên Binance Spot hoặc DEX BSC.</span></p><p class="fee"><span data-i18n="fee">Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.</span></p>
+<section><h2><span data-i18n="link">Liên kết Agent ID</span></h2><p><span data-i18n="guide">Chuẩn bị yêu cầu tại đây. Sau đó dùng AI Agent và Binance Agentic Wallet chính thức để xem trước và xác nhận giao dịch.</span></p>
+<form id="link"><label><span data-i18n="wallet">Địa chỉ Agentic Wallet trên BSC</span><input id="wallet" required placeholder="0x…" autocomplete="off"></label><label>Agent ID<input id="handle" required placeholder="ten.ai" autocomplete="off"></label><button><span data-i18n="prepare">Tạo yêu cầu kích hoạt</span></button></form>
+<div id="instructions" hidden><label><span data-i18n="payload">Nội dung gửi cho AI Agent</span><textarea id="call" readonly></textarea></label><button id="copy" type="button"><span data-i18n="copy">Sao chép yêu cầu</span></button></div>
+<form id="join"><label><span data-i18n="tx">Mã giao dịch kích hoạt đã xác nhận</span><input id="tx" required placeholder="0x…" autocomplete="off"></label><button><span data-i18n="join">Mở phân tích</span></button></form><p id="status" role="status"></p></section>
+<section id="marketPane" hidden><h2><span data-i18n="brains">Wyckoff và SMC</span></h2><form id="analyze">
+<label><span data-i18n="market">Thị trường</span><select id="market"><option value="DEX" data-i18n="dex">DEX trên BSC</option><option value="CEX">Binance Spot</option></select></label>
+<label id="tokenLabel"><span data-i18n="token">Địa chỉ token trên BSC</span><input id="token" value="0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"></label>
+<label id="symbolLabel" hidden><span data-i18n="symbol">Cặp trên Binance Spot</span><input id="symbol" value="BNBUSDT"></label>
+<button><span data-i18n="analyze">Phân tích</span></button></form><p id="marketStatus" role="status"></p>
 <article id="results" hidden><p id="meta"></p><details open><summary>Wyckoff</summary><pre id="wyckoff"></pre></details><details open><summary>SMC</summary><pre id="smc"></pre></details></article></section>
-<p class="muted">Muốn xem trước trải nghiệm? <a href="/demo">Mở bản demo dữ liệu mẫu</a>.</p></main>
+<p class="muted"><span data-i18n="demoIntro">Muốn xem trước trải nghiệm?</span> <a href="/demo"><span data-i18n="demo">Mở bản demo dữ liệu mẫu</span></a>.</p></main>
 <script type="module" src="/app.mjs"></script></html>
