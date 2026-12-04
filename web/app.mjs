@@ -1,5 +1,14 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    copyWatch:['Sao chép điều kiện theo dõi','Copy conditions to watch','复制观察条件'],
+    walletNext:['Chuẩn bị xem trước trong Agentic Wallet','Prepare an Agentic Wallet preview','准备 Agentic Wallet 预览'],
+    quoteGuide:['Nhập lượng và tài sản anh muốn dùng để mua. Yêu cầu chỉ để xem giá và phí.','Enter the amount and asset you want to spend. The request is for a quote and fee preview only.','输入计划支付的数量和资产。该请求仅用于预览报价和费用。'],
+    spendAmount:['Số lượng dùng để mua','Amount to spend','支付数量'],
+    spendAsset:['Tài sản dùng để mua trên BSC','Asset to spend on BSC','BSC 上支付的资产'],
+    copyQuote:['Sao chép yêu cầu xem trước','Copy preview request','复制预览请求'],
+    handoffCopied:['Đã sao chép. Dán vào AI Agent của anh.','Copied. Paste into your AI agent.','已复制。请粘贴到你的 AI 智能体。'],
+    handoffSelect:['Sao chép phần văn bản đang được chọn.','Copy the selected text.','请复制选中的文本。'],
+    invalidSpend:['Nhập số lượng lớn hơn 0 và mã hoặc địa chỉ tài sản dùng để mua.','Enter a positive amount and a payment asset symbol or address.','请输入大于零的数量以及支付资产的符号或地址。'],
     manualTransaction:['Không tìm thấy giao dịch?','Can’t find your transaction?','找不到交易？'],
     waitingForChain:['Đang tìm giao dịch đã xác nhận trên BSC…','Looking for a confirmed transaction on BSC…','正在 BSC 上查找已确认的交易…'],
     transactionNotFound:['Chưa thấy giao dịch. Nếu anh vừa xác nhận trong ví, chờ một chút rồi bấm Mở phân tích lại.','No transaction found yet. If you just confirmed in the wallet, wait briefly and try Unlock analysis again.','尚未找到交易。如果刚在钱包中确认，请稍候再点击解锁分析。'],
@@ -214,6 +223,7 @@ if(!languages.includes(locale))locale='vi';
 const t=key=>messages[key]?.[languages.indexOf(locale)];
 const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key);};
 let latestReport;
+let reviewedMarket;
 let tokenMatches=[];
 function translate(){
     document.documentElement.lang=locale;
@@ -358,6 +368,9 @@ function renderTokenMatches(){
 
 form('analyze','marketStatus',async()=>{
     $('results').hidden=true;
+    $('handoffText').hidden=true;
+    $('handoffStatus').textContent='';
+    delete $('handoffStatus').dataset.message;
     const market=$('market').value;
     const query=$('token').value.trim();
     if(market==='DEX'&&!/^0x[0-9a-f]{40}$/i.test(query)){
@@ -368,8 +381,10 @@ form('analyze','marketStatus',async()=>{
         return tokenMatches.length?'tokenMatchesFound':'noTokenMatches';
     }
     const report=await post('/analysis',market==='CEX'?{market,symbol:$('symbol').value.trim().toUpperCase()}:
-        {market,token:$('token').value.trim()},bearer);
+        {market,token:query},bearer);
     latestReport=report;
+    reviewedMarket=market==='DEX'?{venue:'BSC DEX',chainId:56,token:query}:{venue:'Binance Spot',pair:report.snapshot.symbol};
+    $('walletNext').hidden=market!=='DEX';
     renderReview(report);
     $('results').hidden=false;
     return report.dex_confirmation?.status==='UNKNOWN'?'uncertain':'complete';
@@ -413,3 +428,48 @@ function renderReview(report){
     }));
     $('rawReport').textContent=JSON.stringify({wyckoff,smc,dex_confirmation:report.dex_confirmation},null,2);
 }
+
+async function copyHandoff(text){
+    const output=$('handoffText');
+    output.value=text;
+    try {
+        await navigator.clipboard.writeText(text);
+        output.hidden=true;
+        say($('handoffStatus'),'handoffCopied');
+    } catch {
+        output.hidden=false;
+        output.select();
+        say($('handoffStatus'),'handoffSelect');
+    }
+}
+
+$('copyWatch').addEventListener('click',()=>{
+    if(!reviewedMarket)return;
+    const watch=[...$('watchList').children].map(item=>'- '+item.textContent);
+    copyHandoff([
+        'Decision Check market review',
+        JSON.stringify(reviewedMarket),
+        new Date(latestReport.snapshot.cutoff_ms).toISOString(),
+        $('verdict').textContent,
+        ...watch,
+        'Only recheck market data and the conditions above. Do not trade.'
+    ].join('\n'));
+});
+
+$('quoteForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(reviewedMarket?.chainId!==56)return;
+    const amount=$('spendAmount').value.trim().replace(',','.');
+    const asset=$('spendAsset').value.trim();
+    if(!/^\d{1,24}(?:\.\d{1,18})?$/.test(amount)||!/[1-9]/.test(amount)
+        ||!(/^[A-Za-z0-9]{1,18}$/.test(asset)||/^0x[0-9a-f]{40}$/i.test(asset))){
+        say($('handoffStatus'),'invalidSpend');
+        return;
+    }
+    copyHandoff([
+        'Use the official Binance Agentic Wallet skill. On BSC, get a buy quote or preview only. Do not sign, approve tokens, broadcast or execute any transaction.',
+        'Resolve the payment asset first. Ask me if its symbol is ambiguous. Use the exact target contract.',
+        JSON.stringify({chainId:56,targetToken:reviewedMarket.token,spendAmount:amount,spendAsset:asset}),
+        'Show the expected output, fees, price impact and risks if available. Request a separate decision from me before any execution.'
+    ].join('\n'));
+});
