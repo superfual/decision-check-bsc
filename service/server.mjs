@@ -29,6 +29,7 @@ async function readBody(req) {
 
 const staticFiles={
     '/':['../web/index.html','text/html'],
+    '/logo.png':['../web/logo.png','image/png'],
     '/app.mjs':['../web/app.mjs','text/javascript'],
     '/demo':['../demo/index.html','text/html'],
 };
@@ -47,8 +48,8 @@ export function createApi({access,receipts,analyze}) {
                 const [file,type]=staticFiles[path];
                 const raw=await readFile(new URL(file,import.meta.url));
                 const scripts=path==='/demo'?"'self' 'unsafe-inline'":"'self'";
-                res.writeHead(200,{'content-type':type+'; charset=utf-8',
-                    'content-security-policy':"default-src 'none'; script-src "+scripts+"; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+                res.writeHead(200,{'content-type':type==='image/png'?type:type+'; charset=utf-8',
+                    'content-security-policy':"default-src 'none'; script-src "+scripts+"; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
                     'x-content-type-options':'nosniff','referrer-policy':'no-referrer'});
                 return res.end(raw);
             }
