@@ -78,7 +78,7 @@ function browserKey(){
 const web=createBrowserAccess({audience:'https://decision-check.example',rpc:(method,params)=>provider.send(method,params),hasAccess:(wallet,tokenId)=>activationView.hasAccess(wallet,tokenId)});
 const key=browserKey();
 const enrollment={wallet:user,handle:'newholder',publicKey:key.publicKey};
-const plan=web.activation(enrollment);
+const plan=await web.activation(enrollment);
 const boundTx=await (await holder.sendTransaction({to:plan.to,data:plan.inputData,value:0})).wait();
 assert.equal(boundTx.status,1);
 const attacker=browserKey();
@@ -90,6 +90,19 @@ const session=await web.authenticate({nonce:challenge.nonce,signature});
 assert.equal(await web.owner(session.token),user);
 await assert.rejects(web.authenticate({nonce:challenge.nonce,signature}),/CHALLENGE_EXPIRED_OR_USED/);
 console.log('PASS unchanged activation bytecode accepts appended commitment; only its browser key opens a session');
+await assert.rejects(web.activation({...enrollment,mode:'relink'}),/RELINK_DISABLED/);
+const migration=createBrowserAccess({audience:'https://decision-check.example',allowRelink:true,rpc:(method,params)=>provider.send(method,params),hasAccess:(wallet,tokenId)=>activationView.hasAccess(wallet,tokenId)});
+const replacement=browserKey();
+const relink={...enrollment,mode:'relink',publicKey:replacement.publicKey};
+const relinkPlan=await migration.activation(relink);
+const relinkTx=await (await holder.sendTransaction({to:relinkPlan.to,data:relinkPlan.inputData,value:0})).wait();
+assert.equal(relinkTx.logs.length,0);
+const relinkChallenge=migration.challenge({...relink,txHash:relinkTx.hash});
+const relinkSession=await migration.authenticate({nonce:relinkChallenge.nonce,signature:replacement.sign(relinkChallenge.message)});
+assert.equal(await migration.owner(relinkSession.token),user);
+const invalidRelink=migration.challenge({...relink,txHash:boundTx.hash});
+await assert.rejects(migration.authenticate({nonce:invalidRelink.nonce,signature:replacement.sign(invalidRelink.message)}),/ACTIVATION_LINK_NOT_CONFIRMED/);
+console.log('PASS existing holder links a browser without reactivation');
 const wrongChain = ganache.provider({chain: {chainId: 97}, logging: {quiet: true}});
 try {
     const signer = await new BrowserProvider(wrongChain).getSigner();

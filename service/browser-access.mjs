@@ -4,6 +4,7 @@ import { ACTIVATION, AccessError } from './access.mjs';
 
 const contract=new Interface([
     'function activate(uint256 tokenId)',
+    'function hasAccess(address wallet,uint256 tokenId) view returns (bool)',
     'event Activated(address indexed wallet,uint256 indexed tokenId)',
 ]);
 const hashPattern=/^0x[0-9a-f]{64}$/i;
@@ -17,10 +18,13 @@ function keyBytes(value,length) {
     return bytes;
 }
 
-function details(input,audience) {
+function details(input,audience,allowRelink,relinkWallet) {
+    const relink=input.mode==='relink';
+    if(relink&&!allowRelink)throw new AccessError('RELINK_DISABLED',403);
     let wallet;
     try {wallet=getAddress(input.wallet);}catch{throw new AccessError('INVALID_WALLET',400);}
     if(typeof input.handle!=='string'||!/^[a-z0-9_-]{1,64}$/.test(input.handle))throw new AccessError('INVALID_HANDLE',400);
+    if(relink&&relinkWallet&&wallet.toLowerCase()!==relinkWallet.toLowerCase())throw new AccessError('RELINK_PILOT_ONLY',403);
     const tokenId=BigInt(id(input.handle)).toString();
     const point=keyBytes(input.publicKey,65);
     if(point[0]!==4) throw new AccessError('INVALID_BROWSER_KEY',400);
@@ -29,9 +33,10 @@ function details(input,audience) {
         y:point.subarray(33).toString('base64url')},format:'jwk'});}
     catch{throw new AccessError('INVALID_BROWSER_KEY',400);}
     const commitment=createHash('sha256').update(JSON.stringify([
-        'decision-check-link-v1',audience,56,ACTIVATION.toLowerCase(),wallet.toLowerCase(),tokenId,input.publicKey
+        relink?'decision-check-relink-v1':'decision-check-link-v1',audience,56,ACTIVATION.toLowerCase(),wallet.toLowerCase(),tokenId,input.publicKey
     ])).digest('hex');
-    return {wallet,tokenId,key,inputData:contract.encodeFunctionData('activate',[tokenId])+commitment};
+    const call=relink?contract.encodeFunctionData('hasAccess',[wallet,tokenId]):contract.encodeFunctionData('activate',[tokenId]);
+    return {wallet,tokenId,key,relink,inputData:call+commitment};
 }
 
 export function matchesActivation(tx, receipt, proof, hash) {
@@ -40,6 +45,7 @@ export function matchesActivation(tx, receipt, proof, hash) {
         tx.from?.toLowerCase()!==proof.wallet.toLowerCase()||receipt.from?.toLowerCase()!==proof.wallet.toLowerCase()||
         tx.to?.toLowerCase()!==ACTIVATION.toLowerCase()||receipt.to?.toLowerCase()!==ACTIVATION.toLowerCase()||
         tx.value!=='0x0'||tx.input?.toLowerCase()!==proof.inputData.toLowerCase()||receipt.status!=='0x1')return false;
+    if(proof.relink)return true; // Live entitlement is enforced before issuing a session.
     return (receipt.logs||[]).some(log=>{
         if(log.removed||log.address?.toLowerCase()!==ACTIVATION.toLowerCase())return false;
         try {
@@ -50,7 +56,7 @@ export function matchesActivation(tx, receipt, proof, hash) {
     });
 }
 
-export function createBrowserAccess({audience,rpc,hasAccess,clock=Date.now}) {
+export function createBrowserAccess({audience,rpc,hasAccess,allowRelink=false,relinkWallet,clock=Date.now}) {
     const pending=new Map(), sessions=new Map();
     function prune(records){for(const [key,value] of records)if(value.until<=clock())records.delete(key);}
     async function enforce(wallet,tokenId) {
@@ -60,15 +66,16 @@ export function createBrowserAccess({audience,rpc,hasAccess,clock=Date.now}) {
         if(active!==true)throw new AccessError('AGENT_ID_ACTIVATION_REQUIRED',403);
     }
     return {
-        activation(input){
-            const proof=details(input,audience);
+        async activation(input){
+            const proof=details(input,audience,allowRelink,relinkWallet);
+            if(proof.relink)await enforce(proof.wallet,proof.tokenId);
             return {chainId:56,to:ACTIVATION,value:'0',inputData:proof.inputData,tokenId:proof.tokenId};
         },
         challenge(input){
             prune(pending);
             if(pending.size>=1000)throw new AccessError('TOO_MANY_CHALLENGES',429);
             if(typeof input.txHash!=='string'||!hashPattern.test(input.txHash))throw new AccessError('INVALID_TX_HASH',400);
-            const proof=details(input,audience), txHash=input.txHash.toLowerCase();
+            const proof=details(input,audience,allowRelink,relinkWallet), txHash=input.txHash.toLowerCase();
             const nonce=randomBytes(32).toString('base64url'),until=clock()+ttl;
             const message=JSON.stringify(['decision-check-session-v1',audience,nonce,proof.wallet,txHash,until]);
             pending.set(nonce,{proof,txHash,message,until});

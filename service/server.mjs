@@ -52,7 +52,7 @@ export function createApi({access,receipts,analyze}) {
                 return res.end(raw);
             }
             if(req.method==='POST' && path==='/auth/activation' && access.activation) {
-                return reply(200,access.activation(await readBody(req)));
+                return reply(200,await access.activation(await readBody(req)));
             }
             if(req.method==='POST' && path==='/auth/challenge'){
                 const input=await readBody(req);
@@ -134,7 +134,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         return json.result;
     }
     if(await rpc('eth_chainId',[])!=='0x38')throw new Error('RPC is not BSC mainnet');
-    const access=createBrowserAccess({audience,rpc,hasAccess:async(wallet,tokenId)=>{
+    const access=createBrowserAccess({audience,rpc,allowRelink:true,relinkWallet:'0x095ed8ede3da52a3645832F47e5af26c739D98c8',hasAccess:async(wallet,tokenId)=>{
         const data=iface.encodeFunctionData('hasAccess',[wallet,tokenId]);
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);
         return iface.decodeFunctionResult('hasAccess',code)[0];

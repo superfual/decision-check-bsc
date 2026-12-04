@@ -1,5 +1,8 @@
 const $=id=>document.getElementById(id);
 const messages = {
+  "relinkNotice": ["Thử liên kết trình duyệt với superfual.ai đã kích hoạt. Hiện chỉ xem trước yêu cầu.", "Pilot for linking a browser to the already activated superfual.ai. Preview only at this stage.", "已激活的 superfual.ai 浏览器绑定试点。此阶段只预览请求。"],
+  "RELINK_PILOT_ONLY": ["Luồng thử này chỉ dành cho ví superfual.ai.", "This pilot is limited to the superfual.ai wallet.", "此试点仅适用于 superfual.ai 钱包。"],
+  "pilotPrepared": ["Yêu cầu đã sẵn sàng để xem trước trong ví.", "The request is ready for wallet preview.", "请求已就绪，可在钱包中预览。"],
   "contract": [
     "Contract BSC",
     "BSC contract",
@@ -175,11 +178,15 @@ function translate(){
     document.documentElement.lang=locale;
     for(const element of document.querySelectorAll('[data-i18n]'))element.textContent=t(element.dataset.i18n);
     for(const element of document.querySelectorAll('[data-message]'))element.textContent=t(element.dataset.message);
+    $('relinkNotice').textContent=t('relinkNotice');
     $('handle').placeholder=locale==='vi'?'ten.ai':'name.ai';
 }
 $('locale').value=locale;
 $('locale').addEventListener('change',()=>{locale=$('locale').value;localStorage.setItem('decision-check-language',locale);translate();});
 translate();
+const pilotRelink=new URLSearchParams(location.search).get('mode')==='relink';
+const enrollmentMode=pilotRelink?{mode:'relink'}:{};
+if(pilotRelink){ $('relinkNotice').hidden=false; $('wallet').value='0x095ed8ede3da52a3645832F47e5af26c739D98c8'; $('handle').value='superfual.ai'; }
 let bearer;
 const db=await new Promise((resolve,reject)=>{
     const open=indexedDB.open('decision-check-bsc',1);
@@ -226,11 +233,12 @@ form('link','status',async()=>{
         const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
         next={wallet,handle,privateKey:pair.privateKey,publicKey:encode(await crypto.subtle.exportKey('raw',pair.publicKey))};
     }
-    const plan=await post('/auth/activation',{wallet,handle,publicKey:next.publicKey});
+    const plan=await post('/auth/activation',{wallet,handle,publicKey:next.publicKey,...enrollmentMode});
     await dbSet(next);linked=next;$('tx').value=linked.txHash??'';
-    $('call').value='Preview this exact BSC contract call with the official Binance Agentic Wallet skill. Keep the appended browser commitment. Ask me to confirm before execution. After confirmation return the transaction hash.\n'+JSON.stringify({from:wallet,...plan},null,2);
+    const agentRequest=pilotRelink?'Preview only. Do not sign or broadcast. Report the simulation and whether the full calldata is shown.':'Preview this exact BSC contract call with the official Binance Agentic Wallet skill. Keep the appended browser commitment. Ask me to confirm before execution. After confirmation return the transaction hash.';
+    $('call').value=agentRequest+'\n'+JSON.stringify({from:wallet,...plan},null,2);
     $('instructions').hidden=false;
-    return 'prepared';
+    return pilotRelink?'pilotPrepared':'prepared';
 });
 $('copy').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText($('call').value);say($('status'),'copied');}
@@ -240,7 +248,7 @@ form('join','status',async()=>{
     if(!linked)throw new Error('noKey');
     const {privateKey,wallet,handle,publicKey}=linked;
     const txHash=$('tx').value.trim();
-    const challenge=await post('/auth/challenge',{wallet,handle,publicKey,txHash});
+    const challenge=await post('/auth/challenge',{wallet,handle,publicKey,txHash,...enrollmentMode});
     const signature=encode(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,new TextEncoder().encode(challenge.message)));
     const session=await post('/auth/session',{nonce:challenge.nonce,signature});
     await dbSet({...linked,txHash});linked={...linked,txHash};bearer=session.token;$('marketPane').hidden=false;
