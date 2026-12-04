@@ -68,7 +68,7 @@ export function createApi({access,receipts,analyze}) {
                 const wallet=await access.owner(token);
                 const input=await readBody(req);
                 if(input.market==='CEX'){
-                    if(typeof input.symbol!=='string'||!(/^[A-Z0-9]{2,24}USDT$/).test(input.symbol))throw new AccessError('INVALID_CEX_SYMBOL',400);
+                    if(typeof input.symbol!=='string'||!(/^[\p{L}\p{N}]{3,32}$/u).test(input.symbol))throw new AccessError('INVALID_CEX_SYMBOL',400);
                 }else if((input.market!=='DEX'&&input.market!==undefined)||typeof input.token!=='string'||!ADDRESS.test(input.token)||
                          (input.pool!==undefined&&(typeof input.pool!=='string'||!ADDRESS.test(input.pool)))) {
                     throw new AccessError('INVALID_MARKET_OR_TOKEN',400);

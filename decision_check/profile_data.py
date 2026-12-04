@@ -60,11 +60,19 @@ def bars_at_cutoff(rows, interval, count, cutoff):
     return selected
 
 
+def valid_symbol(symbol, market):
+    if not isinstance(symbol, str):
+        return False
+    if market == 'SPOT':
+        return 3 <= len(symbol) <= 32 and symbol.isalnum() and symbol == symbol.upper()
+    return re.fullmatch(r'[A-Z0-9]{2,24}USDT', symbol) is not None
+
+
 def validate_profile_snapshot(s):
     try:
         if s['schema'] != 'decision-check.profile-snapshot.v1' or s['venue'] != 'BINANCE':
             raise DataError('UNSUPPORTED_SNAPSHOT')
-        if s['market'] not in SOURCES or not re.fullmatch(r'[A-Z0-9]{2,24}USDT', s['symbol']):
+        if s['market'] not in SOURCES or not valid_symbol(s['symbol'], s['market']):
             raise DataError('UNSUPPORTED_MARKET_OR_SYMBOL')
         if s['profile'] not in PROFILES or type(s['cutoff_ms']) is not int or s['cutoff_ms'] <= 0:
             raise DataError('INVALID_PROFILE_OR_CUTOFF')
@@ -85,7 +93,7 @@ def validate_profile_snapshot(s):
 
 
 def collect_profile(symbol, market='SPOT', profile='SWING', request=read_json):
-    if market not in SOURCES or profile not in PROFILES or not re.fullmatch(r'[A-Z0-9]{2,24}USDT', symbol):
+    if market not in SOURCES or profile not in PROFILES or not valid_symbol(symbol, market):
         raise DataError('UNSUPPORTED_SCOPE')
     base,prefix = SOURCES[market]
     cutoff = request(base+prefix+'/time')['serverTime']

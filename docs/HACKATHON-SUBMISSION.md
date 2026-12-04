@@ -8,7 +8,7 @@ Decision Check helps users and their agents examine a market setup before decidi
 
 ## What a user gets
 
-- **Binance Spot CEX** uses closed candles for supported USDT pairs.
+- **Binance Spot CEX** uses closed candles for Binance Spot trading pairs with sufficient candle history, including non-USDT quote assets.
 - **BSC DEX** accepts a token contract address. The default Binance Wallet price series has unspecified pool composition. A separately configured data provider supports explicit pools. The engine reports coverage problems and treats unavailable historical liquidity or retest evidence as unconfirmed.
 - **Wyckoff and SMC** show market structure, evidence and gaps. The review uses H4 for context and H1 for timing.
 - The dApp reads market and activation data. The user controls wallet authorization and trading.
