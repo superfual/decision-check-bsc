@@ -1,5 +1,29 @@
 const $=id=>document.getElementById(id);
 const messages = {
+  read: ["Kết quả dễ đọc","Market review","市场分析"],
+  technical: ["Dữ liệu và quy tắc chi tiết","Technical evidence and rules","技术证据与规则"],
+  watch: ["Cần theo dõi","What to watch","后续观察"],
+  up: ["tăng","bullish","看涨"],
+  down: ["giảm","bearish","看跌"],
+  agree: ["Wyckoff và SMC cùng xác nhận cấu trúc theo hướng {side}.","Wyckoff and SMC both confirm a {side} structure.","Wyckoff 与 SMC 均确认{side}结构。"],
+  neither: ["Chưa đủ bằng chứng để xác nhận cấu trúc tăng hoặc giảm.","The evidence does not yet confirm a bullish or bearish structure.","目前证据不足以确认看涨或看跌结构。"],
+  split: ["Hai phương pháp chưa cùng xác nhận một hướng.","The two methods do not confirm the same direction.","两种方法尚未确认同一方向。"],
+  missing: ["Dữ liệu chưa đủ để đối chiếu cả hai phương pháp.","There is not enough data to compare both methods.","数据不足，暂无法比较两种方法。"],
+  confirmed: ["Đã đủ điều kiện xác nhận hướng {side}.","Its rules confirm a {side} structure.","规则已确认{side}结构。"],
+  lean: ["Có dấu hiệu nghiêng về hướng {side}. Cấu trúc chưa được xác nhận.","Early evidence points to a {side} structure. Confirmation is still pending.","初步迹象偏向{side}，结构仍待确认。"],
+  neutral: ["Chưa có hướng rõ ràng theo bộ quy tắc này.","These rules show no clear direction yet.","按此规则，方向尚不明确。"],
+  unavailable: ["Chưa đủ dữ liệu để đánh giá.","There is insufficient data to assess this method.","数据不足，无法评估此方法。"],
+  contextUp: ["Khung {tf} đang nghiêng về tăng.","The {tf} context is bullish.","{tf} 周期背景偏多。"],
+  contextDown: ["Khung {tf} đang nghiêng về giảm.","The {tf} context is bearish.","{tf} 周期背景偏空。"],
+  contextNeutral: ["Khung {tf} chưa cho thấy hướng rõ ràng.","The {tf} context has no clear direction.","{tf} 周期方向尚不明确。"],
+  defaultWatch: ["Theo dõi các nến đã đóng tiếp theo để cập nhật cấu trúc.","Recheck the structure as new candles close.","关注后续收盘 K 线以更新结构判断。"],
+  dexWatch: ["DEX còn thiếu bằng chứng về thanh khoản hoặc lần kiểm tra lại vùng giá. Xác nhận trên DEX vẫn đang chờ.","DEX liquidity or retest evidence is incomplete. DEX confirmation remains pending.","DEX 流动性或回踩证据不足，确认仍待完成。"],
+  range: ["Wyckoff chưa tìm được vùng giá đi ngang đủ rõ.","Wyckoff has yet to find a clear trading range.","Wyckoff 尚未找到清晰的交易区间。"],
+  sequence: ["Wyckoff còn thiếu chuỗi tín hiệu theo đúng thứ tự.","Wyckoff is missing part of the required event sequence.","Wyckoff 所需的事件序列仍不完整。"],
+  break: ["SMC cần thấy cú quét giá rồi đến nến đóng phá cấu trúc và vùng dịch chuyển giá đi kèm.","SMC needs a sweep followed by a close beyond structure and its associated displacement zone.","SMC 需要先看到价格扫过关键位，再出现收盘突破及对应的位移区。"],
+  fresh: ["Tín hiệu xác nhận cần xuất hiện trong 10 nến gần nhất.","Confirmation needs to occur within the last 10 candles.","确认信号需出现在最近 10 根 K 线内。"],
+  extreme: ["Theo dõi xem nến có đóng vượt qua cực trị của cú quét hay không.","Watch whether a candle closes beyond the sweep extreme.","观察收盘价是否越过扫盘极值。"],
+  opposed: ["Xu hướng ở khung lớn đang ngược với hướng đang xét.","The higher timeframe is pointing against this scenario.","较大周期的走势与该情景相反。"],
   "relinkNotice": ["Thử liên kết trình duyệt với superfual.ai đã kích hoạt. Hiện chỉ xem trước yêu cầu.", "Pilot for linking a browser to the already activated superfual.ai. Preview only at this stage.", "已激活的 superfual.ai 浏览器绑定试点。此阶段只预览请求。"],
   "RELINK_PILOT_ONLY": ["Luồng thử này chỉ dành cho ví superfual.ai.", "This pilot is limited to the superfual.ai wallet.", "此试点仅适用于 superfual.ai 钱包。"],
   "pilotPrepared": ["Yêu cầu đã sẵn sàng để xem trước trong ví.", "The request is ready for wallet preview.", "请求已就绪，可在钱包中预览。"],
@@ -174,12 +198,14 @@ let locale=localStorage.getItem('decision-check-language') ?? 'vi';
 if(!languages.includes(locale))locale='vi';
 const t=key=>messages[key]?.[languages.indexOf(locale)];
 const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key);};
+let latestReport;
 function translate(){
     document.documentElement.lang=locale;
     for(const element of document.querySelectorAll('[data-i18n]'))element.textContent=t(element.dataset.i18n);
     for(const element of document.querySelectorAll('[data-message]'))element.textContent=t(element.dataset.message);
     $('relinkNotice').textContent=t('relinkNotice');
     $('handle').placeholder=locale==='vi'?'ten.ai':'name.ai';
+    if(latestReport)renderReview(latestReport);
 }
 $('locale').value=locale;
 $('locale').addEventListener('change',()=>{locale=$('locale').value;localStorage.setItem('decision-check-language',locale);translate();});
@@ -262,13 +288,47 @@ form('analyze','marketStatus',async()=>{
     const market=$('market').value;
     const report=await post('/analysis',market==='CEX'?{market,symbol:$('symbol').value.trim().toUpperCase()}:
         {market,token:$('token').value.trim()},bearer);
-    const scope=report.snapshot;
-    $('meta').textContent=(scope.venue??market)+' · '+(scope.scope??scope.symbol)+' · '+new Date(scope.cutoff_ms).toISOString();
-    function findings(brain){
-        if(brain.status!=='ANALYZED')return JSON.stringify({status:brain.status,errors:brain.errors},null,2);
-        return JSON.stringify({analysisTimeframe:brain.analysis_timeframe,contextTimeframe:brain.context_timeframe,
-            directions:brain.directions,evidence:brain.evidence},null,2);
-    }
-    $('wyckoff').textContent=findings(report.wyckoff);$('smc').textContent=findings(report.smc);$('results').hidden=false;
+    latestReport=report;
+    renderReview(report);
+    $('results').hidden=false;
     return report.dex_confirmation?.status==='UNKNOWN'?'uncertain':'complete';
 });
+
+function renderReview(report){
+    const {snapshot,wyckoff,smc}=report;
+    const sideLabel=side=>t(side==='BULLISH'?'up':'down');
+    const direction=brain=>['BULLISH','BEARISH'].find(side=>brain.directions?.[side]?.pass===true);
+    const w=direction(wyckoff),s=direction(smc);
+    const insufficient=[wyckoff,smc].some(brain=>brain.status!=='ANALYZED');
+    const dexPending=report.dex_confirmation?.status==='UNKNOWN';
+    const verdict=insufficient?'missing':w&&w===s&&!dexPending?'agree':w!==s?'split':'neither';
+    $('verdict').textContent=t(verdict).replace('{side}',sideLabel(w));
+    const cutoff=new Date(snapshot.cutoff_ms);
+    $('meta').textContent=[snapshot.symbol,snapshot.venue,
+        Number.isFinite(cutoff.getTime())?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(cutoff):null].filter(Boolean).join(' · ');
+    const ctx=wyckoff.context??smc.context;
+    const tf=wyckoff.context_timeframe??smc.context_timeframe;
+    $('contextLine').textContent=ctx&&tf?t({BULLISH:'contextUp',BEARISH:'contextDown'}[ctx.bias]??'contextNeutral').replace('{tf}',tf):'';
+    const rules={stable_range:'range',ordered_event_sequence:'sequence',
+        sweep_before_close_confirmed_break:'break',linked_active_displacement_order_block:'break',
+        confirmation_within_10_bars:'fresh',break_within_10_bars:'fresh',
+        sweep_extreme_not_closed_through:'extreme',higher_timeframe_not_opposed:'opposed'};
+    const watch=new Set(dexPending?['dexWatch']:[]);
+    for(const [name,brain,side] of [['Wyckoff',wyckoff,w],['SMC',smc,s]]){
+        const bias=brain.evidence?.bias;
+        const leaning=['BULLISH','BEARISH'].includes(bias)?bias:null;
+        const key=brain.status!=='ANALYZED'?'unavailable':side?'confirmed':leaning?'lean':'neutral';
+        $(name.toLowerCase()+'Line').textContent=name+' · '+t(key).replace('{side}',sideLabel(side??leaning));
+        if(brain.status!=='ANALYZED'||side)continue;
+        const checks=(leaning?brain.directions?.[leaning]?.checks:brain.directions?.BULLISH?.checks)??[];
+        const failed=checks.find(check=>check.pass===false&&rules[check.rule]&&(leaning||['range','sequence','break'].includes(rules[check.rule])));
+        if(failed)watch.add(rules[failed.rule]);
+    }
+    if(!watch.size)watch.add('defaultWatch');
+    $('watchList').replaceChildren(...[...watch].map(key=>{
+        const item=document.createElement('li');
+        item.textContent=t(key);
+        return item;
+    }));
+    $('rawReport').textContent=JSON.stringify({wyckoff,smc,dex_confirmation:report.dex_confirmation},null,2);
+}
