@@ -1,5 +1,86 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    "howHeading": [
+        "Hướng dẫn sử dụng",
+        "How to use Decision Check",
+        "使用指南"
+    ],
+    "howLink": [
+        "Liên kết Agent ID",
+        "Link your Agent ID",
+        "关联 Agent ID"
+    ],
+    "howLinkText": [
+        "Nhập địa chỉ Binance Agentic Wallet trên BSC và Agent ID của ví. Bấm Tạo yêu cầu kích hoạt, rồi Sao chép yêu cầu và dán vào chat với AI Agent đang kết nối ví đó. Kiểm tra bản xem trước và chỉ xác nhận nếu đúng giao dịch kích hoạt. Phân tích miễn phí. Kích hoạt một lần có phí mạng BSC.",
+        "Enter your Binance Agentic Wallet address on BSC and its Agent ID. Select Create activation request, copy it, and paste it into the chat with the AI agent connected to that wallet. Review the preview and confirm only if it matches the activation. Analysis is free. The one-time activation incurs a BSC network fee.",
+        "输入 BSC 上的 Binance Agentic Wallet 地址和该钱包的 Agent ID。创建激活请求，将其复制到已连接该钱包的 AI 助手对话中。检查预览，确认是预期的激活交易后再批准。分析免费，一次性激活需支付 BSC 网络费。"
+    ],
+    "howUnlock": [
+        "Mở phân tích",
+        "Unlock analysis",
+        "解锁分析"
+    ],
+    "howUnlockText": [
+        "Sau khi giao dịch được xác nhận, quay lại cùng trình duyệt và bấm Mở phân tích. Nếu trang chưa tìm thấy giao dịch, mở Không tìm thấy giao dịch? rồi dán mã giao dịch mà AI Agent trả về. Khi quay lại sau, dùng phiên liên kết cũ trên cùng trình duyệt.",
+        "After the transaction is confirmed, return to the same browser and select Unlock analysis. If the transaction is not found, expand Can’t find the transaction? and paste the hash returned by your AI agent. On later visits, reopen your existing link in the same browser.",
+        "交易确认后，回到同一浏览器并点击解锁分析。如果未找到交易，展开找不到交易？并粘贴 AI 助手返回的交易哈希。以后可在同一浏览器中重新打开已关联的会话。"
+    ],
+    "howReview": [
+        "Đặt câu hỏi và đọc kết quả",
+        "Ask a question and read the result",
+        "提问并阅读结果"
+    ],
+    "howReviewText": [
+        "Chọn Binance Spot và chọn cặp như BNB/USDT, hoặc chọn DEX trên BSC rồi tìm token theo tên, mã hay địa chỉ hợp đồng. Hỏi “Đã đủ bằng chứng đảo chiều chưa?” hoặc chọn một câu gợi ý, rồi bấm Phân tích. Đọc kết luận, tín hiệu Wyckoff và SMC, cùng các điều kiện cần theo dõi.",
+        "Choose a Binance Spot pair such as BNB/USDT, or choose BSC DEX and find a token by name, symbol, or contract address. Ask “Is there enough evidence of a reversal?” or pick a suggested question, then select Analyze. Read the conclusion, Wyckoff and SMC findings, and conditions to watch.",
+        "选择 Binance 现货交易对，例如 BNB/USDT，或选择 BSC DEX 后按名称、符号或合约地址查找代币。输入“反转证据充分了吗？”或选择建议问题，然后点击分析。查看结论、Wyckoff 和 SMC 信号以及后续观察条件。"
+    ],
+    "howShare": [
+        "Mang nhận xét sang AI Agent",
+        "Take the review to your AI agent",
+        "将分析带到 AI 助手"
+    ],
+    "howShareText": [
+        "Bấm Sao chép nhận xét cho AI Agent rồi dán vào chat với AI Agent của bạn hoặc Binance AI Pro. Bạn có thể hỏi thêm điều gì cần kiểm tra trước khi quyết định. Nếu chọn giao dịch, yêu cầu agent xem trước giao dịch trong Binance Agentic Wallet. Kiểm tra số tiền, phí và rủi ro rồi xác nhận riêng.",
+        "Select Copy review for your AI agent and paste it into your agent or Binance AI Pro chat. Ask what else to check before deciding. If you choose to trade, ask your agent to preview the transaction in Binance Agentic Wallet. Review the amount, fees, and risks before confirming separately.",
+        "点击复制分析给 AI 助手，然后粘贴到你的 AI 助手或 Binance AI Pro 对话中。你可以追问决策前还应核对什么。如果决定交易，请让助手在 Binance Agentic Wallet 中预览交易，核对金额、费用和风险后再单独确认。"
+    ],
+    "aboutHeading": [
+        "Vì sao có Decision Check?",
+        "Why Decision Check exists",
+        "为什么创建 Decision Check？"
+    ],
+    "aboutOrigin": [
+        "Một AI Agent có thể giúp chuẩn bị giao dịch rất nhanh. Decision Check ra đời từ câu hỏi nên kiểm tra bằng chứng nào trước khi người dùng chọn xác nhận. Ví dụ, giá bật lên sau khi quét đáy có thể là dấu hiệu ban đầu. Để gọi là đảo chiều, cần xem cấu trúc và điều kiện xác nhận.",
+        "An AI agent can prepare a transaction quickly. Decision Check began with a question about what evidence a user should inspect before confirming. A bounce after a low is swept may be an early sign. Calling it a reversal requires checking structure and confirmation conditions.",
+        "AI 助手可以迅速准备交易。Decision Check 源于一个问题：用户确认之前应该核查哪些证据？扫过低点后的反弹可能是早期信号，判断反转还需要检查市场结构和确认条件。"
+    ],
+    "aboutVision": [
+        "Tầm nhìn",
+        "Vision",
+        "愿景"
+    ],
+    "aboutVisionText": [
+        "Mỗi quyết định đều có cơ sở để kiểm chứng. Người dùng có thể xem dữ liệu đến từ đâu, quy tắc nào đã đạt và bằng chứng nào còn thiếu.",
+        "Verify the rules behind every decision. Users can see where the data came from, which rules passed, and what evidence is still missing.",
+        "核验每个决策背后的规则。用户可以查看数据来源、哪些规则已满足，以及还缺少哪些证据。"
+    ],
+    "aboutMission": [
+        "Sứ mệnh",
+        "Mission",
+        "使命"
+    ],
+    "aboutMissionText": [
+        "Áp dụng các quy tắc Wyckoff và SMC trên nến đã đóng của Binance Spot và DEX trên BSC, rồi diễn giải kết quả dễ đọc để người dùng và AI Agent cùng đánh giá trước khi giao dịch.",
+        "Apply Wyckoff and SMC rules to closed candles on Binance Spot and BSC DEX markets, then explain the result in plain language so the user and AI agent can evaluate it before trading.",
+        "对 Binance 现货及 BSC DEX 市场的已收盘 K 线应用 Wyckoff 和 SMC 规则，以易懂的语言呈现结果，帮助用户与 AI 助手在交易前共同评估。"
+    ],
+    "aboutBenefit": [
+        "Người dùng thấy tín hiệu nào đã xác nhận và khi nào nên kiểm tra lại. AI Agent nhận được nhận xét kèm nguồn, thời điểm dữ liệu và điều kiện theo dõi để tiếp tục cuộc trao đổi. Agent ID gắn quyền sử dụng với ví đã xác minh. Người dùng giữ quyền quyết định và tự xác nhận giao dịch qua Binance Agentic Wallet.",
+        "Users see which signals are confirmed and when to recheck. Their AI agent gets the review with its source, data cutoff, and conditions to watch. Agent ID ties access to the verified wallet. The user decides and confirms any transaction through Binance Agentic Wallet.",
+        "用户可以看到哪些信号已经确认、何时需要复查。AI 助手获得带有来源、数据截止时间和观察条件的分析，可据此继续对话。Agent ID 将访问权限与已验证钱包关联。用户保留决策权，并通过 Binance Agentic Wallet 确认交易。"
+    ]
+,
     spotChoose:['Chọn cặp giao dịch','Choose a trading pair','选择交易对'],
     spotFound:['Chọn cặp giá muốn xem, rồi bấm Phân tích.','Choose a pair, then select Analyze.','选择交易对后点击分析。'],
     spotEmpty:['Không tìm thấy cặp Spot đang giao dịch. Hãy thử mã khác.','No active Spot pair found. Try a different symbol.','未找到正在交易的现货交易对，请尝试其他代码。'],
