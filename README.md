@@ -22,4 +22,4 @@ npm run test:service
 npm run test:contract
 ```
 
-See [Decision Check in an AI chat](docs/agent-chat.md) for the remote MCP setup.
+After reviewing a market on the web, select **Copy review for your AI agent** and paste it into your agent or Binance AI Pro for a follow-up discussion. The handoff provides analysis context. Wallet actions use a separate confirmation flow. See the [optional MCP developer setup](docs/agent-chat.md) for direct tool integration.

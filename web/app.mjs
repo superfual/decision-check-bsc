@@ -26,7 +26,9 @@ const messages = {
     breakoutMissing:['SMC chưa tìm thấy cú phá cấu trúc được xác nhận bằng nến đóng trong cửa sổ phân tích.','SMC detected no structure break confirmed by a candle close within the analysis window.','SMC 在分析窗口内尚未检测到由收盘确认的结构突破。'],
     purchaseFocus:['Đối chiếu nhận định của hai phương pháp với các điều kiện cần theo dõi bên dưới trước khi quyết định.','Compare both methods with the conditions to watch below before deciding.','决定前，请对照两种方法的判断与下方观察条件。'],
     questionFallback:['Báo cáo tổng quan bên dưới. Các gợi ý trên hỗ trợ tập trung vào đảo chiều, phá vỡ hoặc kiểm tra trước khi mua.','The overview is below. Use the suggested questions to focus on reversals, breakouts or a pre-buy check.','下方提供概览。可用建议问题聚焦反转、突破或买入前检查。'],
-    copyWatch:['Sao chép điều kiện theo dõi','Copy conditions to watch','复制观察条件'],
+    copyWatch:['Sao chép nhận xét cho AI Agent','Copy review for your AI agent','复制分析给 AI 助手'],
+    agentHandoffHelp:['Dán nhận xét vào chat với AI Agent hoặc Binance AI Pro để tiếp tục cân nhắc quyết định.','Paste the review into your AI agent or Binance AI Pro chat to continue evaluating your decision.','将分析粘贴到 AI 助手或 Binance AI Pro 的聊天中，继续评估你的决策。'],
+    handoffDecision:['Hãy giúp tôi đánh giá quyết định dựa trên nhận xét này. Kiểm tra dữ liệu mới nếu cần, nêu điểm còn thiếu và hỏi lại nếu cần thông tin về dự định của tôi. Chỉ phân tích trong lượt này. Mọi thao tác ví cần tôi xác nhận riêng.','Help me evaluate my decision using this review. Check newer data if needed, explain missing evidence, and ask about my intent if needed. Analyze only for this turn. Any wallet action requires my separate confirmation.','请根据这份分析帮我评估决策。如有必要，请核对更新的数据，指出缺少的证据，并询问我的交易意图。本轮仅分析。任何钱包操作都需要我另行确认。'],
     walletNext:['Chuẩn bị xem trước trong Agentic Wallet','Prepare an Agentic Wallet preview','准备 Agentic Wallet 预览'],
     quoteGuide:['Nhập lượng và tài sản anh muốn dùng để mua. Yêu cầu chỉ để xem giá và phí.','Enter the amount and asset you want to spend. The request is for a quote and fee preview only.','输入计划支付的数量和资产。该请求仅用于预览报价和费用。'],
     spendAmount:['Số lượng dùng để mua','Amount to spend','支付数量'],
@@ -408,7 +410,7 @@ form('join','status',async()=>{
     const challenge=await post('/auth/challenge',{wallet,handle,publicKey,txHash,...enrollmentMode});
     const signature=encode(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,new TextEncoder().encode(challenge.message)));
     const session=await post('/auth/session',{nonce:challenge.nonce,signature});
-    await dbSet({...linked,txHash});linked={...linked,txHash};bearer=session.token;$('marketPane').hidden=false;$('agentPane').hidden=false;
+    await dbSet({...linked,txHash});linked={...linked,txHash};bearer=session.token;$('marketPane').hidden=false;$('agentPane').hidden=new URLSearchParams(location.search).get('agent')!=='mcp';
     return 'verified';
 });
 $('market').addEventListener('change',()=>{
@@ -600,16 +602,24 @@ async function copyHandoff(text){
 }
 
 $('copyWatch').addEventListener('click',()=>{
-    if(!reviewedMarket)return;
+    if(!latestReport||!reviewedMarket)return;
+    const {snapshot}=latestReport;
+    const cutoff=new Date(snapshot.cutoff_ms);
     const watch=[...$('watchList').children].map(item=>'- '+item.textContent);
+    const summary=['questionAnswer','verdict','contextLine','wyckoffLine','smcLine']
+        .map(id=>$(id)).filter(node=>!node.hidden).map(node=>node.textContent).filter(Boolean);
     copyHandoff([
-        'Decision Check market review',
-        JSON.stringify(reviewedMarket),
-        new Date(latestReport.snapshot.cutoff_ms).toISOString(),
-        $('verdict').textContent,
+        'Decision Check · '+t('read'),
+        [snapshot.symbol,snapshot.venue,Number.isFinite(cutoff.getTime())?cutoff.toISOString():null].filter(Boolean).join(' · '),
+        reviewedMarket.token?'BSC · '+reviewedMarket.token:null,
+        $('questionAsked').hidden?null:t('questionLabel')+' '+$('questionAsked').textContent,
+        ...summary,
+        '',
+        t('watch'),
         ...watch,
-        'Only recheck market data and the conditions above. Do not trade.'
-    ].join('\n'));
+        '',
+        t('handoffDecision'),
+    ].filter(line=>line!==null).join('\n'));
 });
 
 $('quoteForm').addEventListener('submit',event=>{

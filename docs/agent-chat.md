@@ -1,5 +1,7 @@
 # Decision Check in an AI chat
 
+For normal use, run the analysis on Decision Check and choose **Copy review for your AI agent**. Paste the review into your AI Agent or Binance AI Pro. The steps below are for developers testing optional MCP integration. Open the app with `?agent=mcp` to show its setup after browser verification.
+
 1. Open Decision Check, link the Binance Agentic Wallet and verify the Agent ID in the browser.
 2. Open **Use Decision Check in your AI chat** and create an analysis key.
 3. In an agent that supports remote MCP over Streamable HTTP, add the displayed `/mcp` URL and configure the key as a secret Bearer credential. Keep the key out of chats, screenshots, URLs and repos.
