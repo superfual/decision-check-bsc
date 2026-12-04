@@ -7,6 +7,7 @@ import {ACTIVATION, AccessError} from './access.mjs';
 import {createBrowserAccess} from './browser-access.mjs';
 import {findSpotPairs,searchBscTokens} from './token-search.mjs';
 import {createReceipts} from './receipts.mjs';
+import {createAgentTools} from './agent-tools.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const iface=new Interface(['function hasAccess(address,uint256) view returns(bool)']);
@@ -34,8 +35,15 @@ const staticFiles={
     '/demo':['../demo/index.html','text/html'],
 };
 
-export function createApi({access,receipts,analyze}) {
+export function createApi({access,receipts,analyze,audience}) {
     let runningReviews=0;
+    async function review(input){
+        if(runningReviews>=4)throw new AccessError('REVIEW_BUSY',503);
+        runningReviews++;
+        try{return await analyze(input);}
+        finally{runningReviews--;}
+    }
+    const agent=createAgentTools({access,review,findSpotPairs,searchBscTokens});
     return createServer(async(req,res)=>{
         const path=req.url?.split('?')[0];
         function reply(status,data){
@@ -69,6 +77,18 @@ export function createApi({access,receipts,analyze}) {
                 return reply(200,await (access.activation?access.authenticate({nonce,signature}):access.authenticate(nonce,signature)));
             }
             const token=req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]+)$/)?.[1];
+            if(req.method==='POST' && path==='/agent/access')return reply(200,await agent.issue(token));
+            if(req.method==='POST' && path==='/agent/revoke')return reply(200,await agent.revoke(token));
+            if(path==='/mcp'){
+                if(req.headers.origin&&req.headers.origin!==audience)return reply(403,{error:'INVALID_ORIGIN'});
+                if(req.method!=='POST'){
+                    res.setHeader('Allow','POST');
+                    return reply(405,{error:'METHOD_NOT_ALLOWED'});
+                }
+                const result=await agent.rpc(token,await readBody(req));
+                if(result===null){res.writeHead(202);return res.end();}
+                return reply(200,result);
+            }
             if(req.method==='POST' && path==='/spot/lookup'){
                 await access.owner(token);
                 const {query}=await readBody(req);
@@ -92,11 +112,8 @@ export function createApi({access,receipts,analyze}) {
                     throw new AccessError('SELECT_CEX_OR_DEX',400);
                 if(input.save!==undefined && typeof input.save!=='boolean')throw new AccessError('INVALID_SAVE_FLAG',400);
                 if(input.save===true&&!receipts)throw new AccessError('RECEIPTS_DISABLED',403);
-                if(runningReviews>=4)throw new AccessError('REVIEW_BUSY',503);
-                runningReviews++;
-                let report;
-                try { report=await analyze(input); } finally { runningReviews--; }
-                if(input.save===true) {
+                const report=await review(input);
+                if(input.save===true){
                     await access.owner(token);
                     return reply(201,await receipts.save(wallet,report));
                 }
@@ -155,6 +172,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);
         return iface.decodeFunctionResult('hasAccess',code)[0];
     }});
-    createApi({access,receipts:receiptDirectory?createReceipts(receiptDirectory):null,analyze:runMarketReview})
+    createApi({access,audience,receipts:receiptDirectory?createReceipts(receiptDirectory):null,analyze:runMarketReview})
         .listen(Number(process.env.PORT||8080),process.env.DECISION_CHECK_BIND||'127.0.0.1',()=>console.log('Decision Check web service listening'));
 }

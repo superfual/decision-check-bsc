@@ -244,6 +244,18 @@ const messages = {
   ]
 };
 const languages=['vi','en','zh-Hans'];
+const agentMessages={
+    agentTitle:['Dùng Decision Check trong chat AI','Use Decision Check in your AI chat','在 AI 聊天中使用 Decision Check'],
+    agentHelp:['Trong AI Agent có hỗ trợ MCP từ xa, thêm địa chỉ dưới đây và lưu khóa vào cấu hình bảo mật Bearer. Quyền phân tích chỉ đọc có hiệu lực tối đa 8 giờ. Sau đó hỏi Decision Check ngay trong chat.','Add this URL to an AI agent that supports remote MCP and store the key in its secure Bearer configuration. Read-only analysis access lasts up to 8 hours. Then ask for Decision Check in your chat.','在支持远程 MCP 的 AI 助手中添加此地址，并将密钥保存在安全的 Bearer 配置中。只读分析权限最长有效 8 小时。然后在聊天中调用 Decision Check。'],
+    grantAgent:['Cấp khóa phân tích','Create analysis key','创建分析密钥'],
+    revokeAgent:['Thu hồi quyền','Revoke access','撤销权限'],
+    copyAgent:['Sao chép khóa','Copy key','复制密钥'],
+    agentIssued:['Đã cấp khóa. Lưu riêng trong cấu hình AI Agent.','Key created. Save it privately in the AI agent configuration.','密钥已创建。请将其保存在 AI 助手的私密配置中。'],
+    agentRevoked:['Đã thu hồi khóa phân tích.','Analysis key revoked.','分析密钥已撤销。'],
+    agentCopied:['Đã sao chép khóa.','Key copied.','已复制密钥。'],
+};
+Object.assign(messages,agentMessages);
+$('mcpAddress').textContent=location.origin+'/mcp';
 let locale=localStorage.getItem('decision-check-language') ?? 'vi';
 if(!languages.includes(locale))locale='vi';
 const t=key=>messages[key]?.[languages.indexOf(locale)];
@@ -308,6 +320,37 @@ async function post(path,payload,token){
     if(!response.ok)throw new Error(data.error||'SERVICE_ERROR');
     return data;
 }
+const agentSecret=$('agentSecret');
+const copyAgent=$('copyAgent');
+let agentRequestRunning=false;
+async function changeAgentAccess(revoke){
+    if(agentRequestRunning)return;
+    agentRequestRunning=true;
+    $('grantAgent').disabled=$('revokeAgent').disabled=true;
+    agentSecret.value='';
+    agentSecret.hidden=copyAgent.hidden=true;
+    say($('agentStatus'),'working');
+    try{
+        const result=await post(revoke?'/agent/revoke':'/agent/access',{},bearer);
+        if(!revoke){
+            agentSecret.value=result.token;
+            agentSecret.hidden=copyAgent.hidden=false;
+        }
+        say($('agentStatus'),revoke?'agentRevoked':'agentIssued');
+    }catch(error){say($('agentStatus'),t(error.message)?error.message:'error');}
+    finally{
+        agentRequestRunning=false;
+        $('grantAgent').disabled=$('revokeAgent').disabled=false;
+    }
+}
+$('grantAgent').addEventListener('click',()=>changeAgentAccess(false));
+$('revokeAgent').addEventListener('click',()=>changeAgentAccess(true));
+copyAgent.addEventListener('click',async()=>{
+    try{
+        await navigator.clipboard.writeText(agentSecret.value);
+        say($('agentStatus'),'agentCopied');
+    }catch{say($('agentStatus'),'error');}
+});
 function form(id,statusId,run){
     $(id).addEventListener('submit',async event=>{
         event.preventDefault();const button=event.submitter, status=$(statusId);button.disabled=true;status.className='';say(status,'working');
@@ -365,7 +408,7 @@ form('join','status',async()=>{
     const challenge=await post('/auth/challenge',{wallet,handle,publicKey,txHash,...enrollmentMode});
     const signature=encode(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,new TextEncoder().encode(challenge.message)));
     const session=await post('/auth/session',{nonce:challenge.nonce,signature});
-    await dbSet({...linked,txHash});linked={...linked,txHash};bearer=session.token;$('marketPane').hidden=false;
+    await dbSet({...linked,txHash});linked={...linked,txHash};bearer=session.token;$('marketPane').hidden=false;$('agentPane').hidden=false;
     return 'verified';
 });
 $('market').addEventListener('change',()=>{

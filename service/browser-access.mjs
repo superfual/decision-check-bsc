@@ -121,12 +121,14 @@ export function createBrowserAccess({audience,rpc,hasAccess,allowRelink=false,re
             sessions.set(token,{wallet:proof.wallet,tokenId:proof.tokenId,until:expiresAt});
             return {token,expiresAt};
         },
-        async owner(token){
+        async agentIdentity(token){
             const slot=sessions.get(token);
             if(!slot||slot.until<=clock())throw new AccessError('SESSION_EXPIRED');
             await enforce(slot.wallet,slot.tokenId);
             if(slot.until<=clock())throw new AccessError('SESSION_EXPIRED');
-            return slot.wallet;
-        }
+            return {wallet:slot.wallet,tokenId:slot.tokenId};
+        },
+        async owner(token){return (await this.agentIdentity(token)).wallet;},
+        verifyAgentIdentity({wallet,tokenId}){return enforce(wallet,tokenId);}
     };
 }
