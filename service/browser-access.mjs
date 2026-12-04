@@ -71,6 +71,24 @@ export function createBrowserAccess({audience,rpc,hasAccess,allowRelink=false,re
             if(proof.relink)await enforce(proof.wallet,proof.tokenId);
             return {chainId:56,to:ACTIVATION,value:'0',inputData:proof.inputData,tokenId:proof.tokenId};
         },
+        async discover(input){
+            const proof=details(input,audience,allowRelink,relinkWallet);
+            if(proof.relink)throw new AccessError('DISCOVERY_UNAVAILABLE',400);
+            try {
+                const head=BigInt(await rpc('eth_blockNumber',[]));
+                const from=head>1200n?head-1200n:0n;
+                const topics=contract.encodeFilterTopics('Activated',[proof.wallet,proof.tokenId]);
+                const logs=await rpc('eth_getLogs',[{address:ACTIVATION,topics,fromBlock:'0x'+from.toString(16),toBlock:'0x'+head.toString(16)}]);
+                for(const log of logs.slice(-10).reverse()){
+                    const hash=log.transactionHash;
+                    if(log.removed||!hashPattern.test(hash??''))continue;
+                    const tx=await rpc('eth_getTransactionByHash',[hash]);
+                    if(tx?.input?.toLowerCase()===proof.inputData.toLowerCase()&&tx.from?.toLowerCase()===proof.wallet.toLowerCase())
+                        return {txHash:hash};
+                }
+                return {txHash:null};
+            } catch {throw new AccessError('DISCOVERY_UNAVAILABLE',503);}
+        },
         challenge(input){
             prune(pending);
             if(pending.size>=1000)throw new AccessError('TOO_MANY_CHALLENGES',429);

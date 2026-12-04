@@ -1,5 +1,9 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    manualTransaction:['Không tìm thấy giao dịch?','Can’t find your transaction?','找不到交易？'],
+    waitingForChain:['Đang tìm giao dịch đã xác nhận trên BSC…','Looking for a confirmed transaction on BSC…','正在 BSC 上查找已确认的交易…'],
+    transactionNotFound:['Chưa thấy giao dịch. Nếu anh vừa xác nhận trong ví, chờ một chút rồi bấm Mở phân tích lại.','No transaction found yet. If you just confirmed in the wallet, wait briefly and try Unlock analysis again.','尚未找到交易。如果刚在钱包中确认，请稍候再点击解锁分析。'],
+    DISCOVERY_UNAVAILABLE:['Chưa thể tự tìm giao dịch. Anh có thể dán mã giao dịch từ ví ở mục dự phòng.','Automatic lookup is unavailable. You can paste the transaction hash from your wallet in the fallback section.','暂时无法自动查找。可在备用选项中粘贴钱包里的交易哈希。'],
     tokenSearchLabel:['Tên, mã hoặc địa chỉ token trên BSC','BSC token name, symbol or address','BSC 代币名称、符号或地址'],
     chooseToken:['Chọn đúng token BSC','Choose the BSC token','选择正确的 BSC 代币'],
     findToken:['Tìm token','Find token','搜索代币'],
@@ -287,7 +291,25 @@ $('copy').addEventListener('click',async()=>{
 form('join','status',async()=>{
     if(!linked)throw new Error('noKey');
     const {privateKey,wallet,handle,publicKey}=linked;
-    const txHash=$('tx').value.trim();
+    let txHash=$('tx').value.trim()||linked.txHash;
+    if(!txHash){
+        if(pilotRelink){
+            $('manualTransaction').open=true;
+            return 'DISCOVERY_UNAVAILABLE';
+        }
+        say($('status'),'waitingForChain');
+        for(let attempt=0;attempt<4&&!txHash;attempt++){
+            if(attempt)await new Promise(resolve=>setTimeout(resolve,4000));
+            try {
+                ({txHash}=await post('/auth/discover',{wallet,handle,publicKey}));
+            } catch(error) {
+                $('manualTransaction').open=true;
+                throw error;
+            }
+        }
+        if(!txHash)return 'transactionNotFound';
+        $('tx').value=txHash;
+    }
     const challenge=await post('/auth/challenge',{wallet,handle,publicKey,txHash,...enrollmentMode});
     const signature=encode(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,new TextEncoder().encode(challenge.message)));
     const session=await post('/auth/session',{nonce:challenge.nonce,signature});

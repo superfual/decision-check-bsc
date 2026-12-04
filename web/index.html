@@ -8,7 +8,7 @@
 <p id="relinkNotice" hidden></p>
 <form id="link"><label><span data-i18n="wallet">Địa chỉ Agentic Wallet trên BSC</span><input id="wallet" required placeholder="0x…" autocomplete="off"></label><label>Agent ID<input id="handle" required placeholder="ten.ai" autocomplete="off"></label><button><span data-i18n="prepare">Tạo yêu cầu kích hoạt</span></button></form>
 <div id="instructions" hidden><label><span data-i18n="payload">Nội dung gửi cho AI Agent</span><textarea id="call" readonly></textarea></label><button id="copy" type="button"><span data-i18n="copy">Sao chép yêu cầu</span></button></div>
-<form id="join"><label><span data-i18n="tx">Mã giao dịch kích hoạt đã xác nhận</span><input id="tx" required placeholder="0x…" autocomplete="off"></label><button><span data-i18n="join">Mở phân tích</span></button></form><p id="status" role="status"></p></section>
+<form id="join"><button><span data-i18n="join">Mở phân tích</span></button><details id="manualTransaction"><summary data-i18n="manualTransaction">Không tìm thấy giao dịch?</summary><label><span data-i18n="tx">Mã giao dịch kích hoạt đã xác nhận</span><input id="tx" placeholder="0x…" autocomplete="off"></label></details></form><p id="status" role="status"></p></section>
 <section id="marketPane" hidden><h2><span data-i18n="brains">Wyckoff và SMC</span></h2><form id="analyze">
 <label><span data-i18n="market">Thị trường</span><select id="market"><option value="DEX" data-i18n="dex">DEX trên BSC</option><option value="CEX">Binance Spot</option></select></label>
 <label id="tokenLabel"><span data-i18n="tokenSearchLabel">Tên, mã hoặc địa chỉ token trên BSC</span><input id="token" placeholder="WBNB" autocomplete="off"></label>

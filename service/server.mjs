@@ -55,6 +55,9 @@ export function createApi({access,receipts,analyze}) {
             if(req.method==='POST' && path==='/auth/activation' && access.activation) {
                 return reply(200,await access.activation(await readBody(req)));
             }
+            if(req.method==='POST' && path==='/auth/discover' && access.discover){
+                return reply(200,await access.discover(await readBody(req)));
+            }
             if(req.method==='POST' && path==='/auth/challenge'){
                 const input=await readBody(req);
                 const {wallet,handle}=input;
@@ -131,8 +134,9 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     const receiptDirectory=process.env.DECISION_CHECK_RECEIPT_DIR;
     if(!audience)throw new Error('Set DECISION_CHECK_AUDIENCE to the application origin');
     const endpoint=process.env.DECISION_CHECK_BSC_RPC||'https://bsc-dataseed.bnbchain.org';
+    const logsEndpoint=process.env.DECISION_CHECK_BSC_LOG_RPC||'https://bsc-rpc.publicnode.com';
     async function rpc(method,params){
-        const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},
+        const response=await fetch(method==='eth_getLogs'?logsEndpoint:endpoint,{method:'POST',headers:{'content-type':'application/json'},
             body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(10000)});
         if(!response.ok)throw new Error('RPC unavailable');
         const json=await response.json();
