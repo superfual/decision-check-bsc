@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decision Check BSC · Demo</title><link rel="icon" type="image/png" href="/logo.png"><style>
 :root{color-scheme:dark;--panel:#142334;--line:#30485b;--a:#84f4cc;--m:#b6c8d6}*{box-sizing:border-box}body{margin:0;background:#0c1521;color:#f4f8fa;font:16px/1.55 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:34px 20px 70px}header{border-bottom:1px solid var(--line);padding-bottom:16px;display:flex;justify-content:space-between;gap:10px}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:28px 0 10px}h2{font-size:21px;margin:0 0 12px}p{margin:0 0 12px}.muted{color:var(--m)}.fee{color:var(--a)}section{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;margin-top:18px}label{display:block;margin:10px 0;color:var(--m)}input,select,button,textarea{display:block;font:inherit;border:1px solid var(--line);border-radius:7px;background:#101b26;color:#fff;padding:8px 11px}input,select,textarea{width:100%;margin-top:4px}button{margin-top:12px;cursor:pointer;border-color:var(--a);color:var(--a)}button:disabled{opacity:.55;cursor:wait}textarea{min-height:110px}a{color:var(--a)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:var(--m)}[hidden]{display:none!important}.err{color:#ffa7a3}
-</style></head><body><main><header><a href="/" style="display:inline-flex;align-items:center;gap:8px"><img src="/logo.png" width="38" height="38" alt=""><span id="back">Về dApp</span></a><select id="language" aria-label="Language" style="width:auto"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></header><h1 id="title">Demo Wyckoff và SMC</h1><p id="note" class="muted">Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.</p><label><span id="marketLabel">Thị trường</span><select id="market"><option value="spot">Binance Spot · BNBUSDT</option><option value="dex">BSC DEX · WBNB</option></select></label><section><h2 id="contextTitle">H4 · Bối cảnh</h2><p id="context"></p></section><section><h2>Wyckoff · H1</h2><p id="wyckoff"></p><h2>SMC · H1</h2><p id="smc"></p></section><section><h2 id="watchTitle">Điều kiện theo dõi</h2><p id="watch"></p></section></main><script>
+</style></head><body><main><header><a href="/" style="display:inline-flex;align-items:center;gap:8px"><img src="/logo.png" width="38" height="38" alt=""><span id="back">Về dApp</span></a><select id="language" aria-label="Language" style="width:auto"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></header><h1 id="title">Demo Wyckoff và SMC</h1><p id="note" class="muted">Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.</p><label><span id="marketLabel">Thị trường</span><select id="market"><option value="spot">Binance Spot · BNBUSDT</option><option value="dex" selected>BSC DEX · CAKE</option></select></label><form id="trial"><label><span id="questionLabel"></span><textarea id="question" rows="2" maxlength="280"></textarea></label><button id="run"></button></form><p id="status" role="status"></p><div id="result" hidden><section><h2 id="contextTitle">H4 · Bối cảnh</h2><p id="context"></p></section><section><h2>Wyckoff · H1</h2><p id="wyckoff"></p><h2>SMC · H1</h2><p id="smc"></p></section><section><h2 id="watchTitle">Điều kiện theo dõi</h2><p id="watch"></p><button id="copyReview"></button><p id="copyStatus" role="status"></p><textarea id="manualCopy" hidden readonly aria-label="Review"></textarea></section></div></main><script>
 const copy={
 vi:{labels:['Về dApp','Demo Wyckoff và SMC','Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.','Thị trường','H4 · Bối cảnh','Điều kiện theo dõi'],
 spot:['Giá vẫn ở trong biên H4.','Giá quét đáy rồi đóng trở lại trong biên. Có dấu hiệu spring.','Nến H1 chưa đóng trên đỉnh gần nhất. Đảo chiều chưa được xác nhận.','Theo dõi nến H1 đóng trên đỉnh gần nhất và phản ứng khi giá quay lại vùng đó.'],
@@ -11,17 +11,51 @@ dex:['Price rebounded after sweeping the H4 low.','Price reclaimed the range. Mi
 'zh-Hans':{labels:['返回应用','Wyckoff 与 SMC 演示','场景使用模拟数据，无需连接钱包。','市场','H4 · 市场背景','观察条件'],
 spot:['价格仍在 H4 区间内。','价格扫过低点后收回区间内，出现潜在的弹簧信号。','H1 尚未收于近期波段高点上方，反转尚未确认。','关注 H1 能否收于近期高点上方，以及回踩时的反应。'],
 dex:['价格扫过 H4 低点后反弹。','价格收回区间内。由于缺少历史流动性数据，弹簧信号的证据较弱。','H1 已收于近期高点上方，突破区域尚未回踩。','观察突破区域的回踩，并核实流动性后再确认突破。']}};
+const text={
+  vi:['Bạn muốn kiểm tra điều gì?','Tôi muốn mua $CAKE ở mức giá hiện tại. Đã đủ bằng chứng đảo chiều chưa?','Phân tích dữ liệu mẫu','Sao chép nhận xét mẫu','Đã sao chép nhận xét mẫu.','Sao chép thủ công nội dung bên dưới.','Demo này minh họa câu hỏi mua và đảo chiều của thị trường đã chọn.','Decision Check · Dữ liệu giả lập, không dùng để ra quyết định giao dịch.'],
+  en:['What would you like to check?','I want to buy $CAKE at the current price. Is there enough evidence of a reversal?','Analyze sample data','Copy sample review','Sample review copied.','Copy the text below manually.','This demo illustrates a buy or reversal question for the selected market.','Decision Check · Synthetic data for demonstration only.'],
+  'zh-Hans':['你想检查什么？','我想按当前价格买入 $CAKE。反转证据充分了吗？','分析示例数据','复制示例分析','已复制示例分析。','请手动复制下方内容。','此演示展示所选市场的买入或反转问题。','Decision Check · 模拟数据，仅供演示。']
+};
 const byId=id=>document.getElementById(id);
-const language=byId('language'),market=byId('market');
+const language=byId('language'),market=byId('market'),question=byId('question');
 const stored=localStorage.getItem('decision-check-language');
 language.value=Object.hasOwn(copy,stored)?stored:'vi';
 function show(ids,values){ids.forEach((id,i)=>{byId(id).textContent=values[i];});}
 function render(){
   document.documentElement.lang=language.value;
-  const selected=copy[language.value];
+  const selected=copy[language.value], words=text[language.value];
   show(['back','title','note','marketLabel','contextTitle','watchTitle'],selected.labels);
-  show(['context','wyckoff','smc','watch'],selected[market.value]);
+  show(['questionLabel','run','copyReview'],[words[0],words[2],words[3]]);
+  question.value=words[1].replace('$CAKE',market.value==='dex'?'$CAKE':'$BNB');
+  byId('status').textContent='';
+  byId('copyStatus').textContent='';
+  byId('manualCopy').hidden=true;
+  byId('result').hidden=true;
 }
+byId('trial').addEventListener('submit',event=>{
+  event.preventDefault();
+  const value=question.value.trim(), words=text[language.value];
+  const ticker=value.match(/\$([A-Z0-9]+)/i)?.[1]?.toUpperCase();
+  const expected=market.value==='dex'?'CAKE':'BNB';
+  const valid=/mua|đảo chiều|\bbuy\b|reversal|买入|反转/i.test(value)
+    && !/vĩnh cửu|perpetual|\b(?:long|short)\b|永续/i.test(value)
+    && (!ticker||ticker===expected);
+  byId('status').textContent=valid?'':words[6];
+  byId('copyStatus').textContent='';
+  byId('manualCopy').hidden=true;
+  byId('result').hidden=!valid;
+  if(valid)show(['context','wyckoff','smc','watch'],copy[language.value][market.value]);
+});
+question.addEventListener('input',()=>{byId('result').hidden=true;});
+byId('copyReview').addEventListener('click',async()=>{
+  const words=text[language.value], labels=copy[language.value].labels;
+  const values=copy[language.value][market.value];
+  const output=byId('manualCopy');
+  output.value=[words[7],market.options[market.selectedIndex].text,question.value,labels[4]+' · '+values[0],
+    'Wyckoff · '+values[1],'SMC · '+values[2],labels[5]+' · '+values[3]].join('\n');
+  try{await navigator.clipboard.writeText(output.value);byId('copyStatus').textContent=words[4];}
+  catch{output.hidden=false;output.select();byId('copyStatus').textContent=words[5];}
+});
 language.addEventListener('change',()=>{localStorage.setItem('decision-check-language',language.value);render();});
 market.addEventListener('change',render);
 window.addEventListener('storage',event=>{if(event.key==='decision-check-language'&&Object.hasOwn(copy,event.newValue)){language.value=event.newValue;render();}});
