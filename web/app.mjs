@@ -174,11 +174,7 @@ const messages = {
     "BSC contract",
     "BSC 合约"
   ],
-  "title": [
-    "Đọc thị trường trước khi quyết định",
-    "Read the market before deciding",
-    "决策前先读懂市场"
-  ],
+  "title": ["Đọc thị trường trước khi quyết định giao dịch","Read the market before deciding to trade","交易决策前先读懂市场"],
   "intro": [
     "So sánh bằng chứng Wyckoff và SMC trên Binance Spot hoặc DEX BSC.",
     "Compare Wyckoff and SMC evidence on Binance Spot or BSC DEXs.",
