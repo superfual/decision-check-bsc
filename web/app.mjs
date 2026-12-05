@@ -1,5 +1,36 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    "questionOutside": [
+        "Chưa hiểu câu hỏi giao dịch này. Hãy thử hỏi về mua, bán, đảo chiều, phá cấu trúc hoặc đáy gần nhất. Để trống nếu muốn xem tổng quan.",
+        "This trading question was not recognized. Try asking about a buy, sell, reversal, break of structure or recent low. Leave it blank for an overview.",
+        "未识别此交易问题。请尝试询问买入、卖出、反转、结构突破或近期低点，也可留空查看概览。"
+    ],
+    "questionPerp": [
+        "Câu hỏi này liên quan đến hợp đồng vĩnh cửu. Decision Check hiện đọc Binance Spot và DEX BSC. Chọn câu hỏi về thị trường giao ngay để tiếp tục.",
+        "This asks about perpetual futures. Decision Check currently reads Binance Spot and BSC DEX. Ask a spot-market question to continue.",
+        "此问题涉及永续合约。Decision Check 目前读取 Binance 现货和 BSC DEX 数据，请改问现货市场。"
+    ],
+    "questionAsset": [
+        "Mã trong câu hỏi khác cặp đang chọn. Chọn đúng cặp rồi phân tích lại.",
+        "The ticker in your question differs from the selected pair. Choose the intended pair and try again.",
+        "问题中的代币代码与所选交易对不同，请选择正确交易对后重试。"
+    ],
+    "sellChip": [
+        "Kiểm tra trước khi bán",
+        "Check before selling",
+        "卖出前检查"
+    ],
+    "sellPrompt": [
+        "Tôi dự định bán ở mức giá hiện tại. Có tín hiệu giảm nào đã xác nhận chưa?",
+        "I am considering selling at the current price. Is there a confirmed bearish signal?",
+        "我打算按当前价格卖出，已有确认的看跌信号吗？"
+    ],
+    "sellFocus": [
+        "Để đánh giá giả định giá có thể giảm tiếp, hãy xem hai phương pháp đã xác nhận tín hiệu giảm hay còn điều kiện chờ ở dưới.",
+        "To assess the downside assumption, check whether both methods confirm bearish evidence and which conditions are still pending.",
+        "要评估进一步下跌的假设，请查看两种方法是否确认看跌信号，以及还有哪些条件待满足。"
+    ]
+,
     "scopeHeading": [
         "Phạm vi phân tích",
         "Analysis scope",
@@ -100,7 +131,7 @@ const messages = {
     agentPreview:['Hãy dùng skill Binance Agentic Wallet chính thức để xem trước đúng lời gọi BSC này. Giữ nguyên toàn bộ dữ liệu liên kết. Hỏi tôi trước khi thực thi. Sau khi xác nhận, trả mã giao dịch.','Preview this exact BSC contract call using the official Binance Agentic Wallet skill. Preserve the full calldata. Ask me to confirm before execution. Return the transaction hash afterward.','使用官方币安 Agentic Wallet 技能预览此 BSC 合约调用，保留完整调用数据。执行前请征得我的确认，之后返回交易哈希。'],
     pilotPreview:['Chỉ xem trước. Không ký hoặc phát giao dịch. Báo kết quả mô phỏng và cho biết có hiển thị toàn bộ dữ liệu gọi hay không.','Preview only. Do not sign or broadcast. Report the simulation and whether full calldata is shown.','仅预览，不签名或广播。请报告模拟结果，并说明是否显示完整调用数据。'],
     questionLabel:['Bạn muốn kiểm tra điều gì?','What would you like to check?','你想检查什么？'],
-    questionHelp:['Có thể để trống để xem tổng quan. Wyckoff đọc diễn biến trong vùng giá. SMC kiểm tra quét giá và phá cấu trúc.','Leave blank for an overview. Wyckoff reads range behavior. SMC checks sweeps and structure breaks.','留空可查看概览。Wyckoff 分析区间走势，SMC 检查扫盘与结构突破。'],
+    questionHelp:['Ví dụ: Tôi muốn mua $BR ở mức giá hiện tại. Có tín hiệu nào đã xác nhận chưa? Có thể để trống để xem tổng quan.','Example: I want to buy $BR at the current price. Is there a confirmed signal? Leave blank for an overview.','例如：我想按当前价格买入 $BR，信号确认了吗？留空可查看概览。'],
     reversalChip:['Đảo chiều','Reversal','反转'],
     breakoutChip:['Phá vỡ / kiểm tra lại','Breakout / retest','突破与回踩'],
     purchaseChip:['Kiểm tra trước khi mua','Before buying','买入前检查'],
@@ -566,6 +597,17 @@ for(const button of document.querySelectorAll('[data-question]')){
         $('reviewQuestion').focus();
     });
 }
+function classifyQuestion(question){
+    if(!question)return 'overview';
+    if(/vĩnh cửu|perpetual|futures|hợp đồng tương lai|\b(?:long|short|perps?)\b|永续|合约|做多|做空/i.test(question))return 'perpetual';
+    if(/đáy bao nhiêu|đáy (cấu trúc|gần nhất)|mức đáy|swing low|\bbottom\b|低点|底部/i.test(question))return 'bottom';
+    if(/đảo chiều|reversal|反转|quét đáy/i.test(question))return 'reversal';
+    if(/phá (?:vỡ|cấu trúc)|kiểm tra lại vùng|breakout|break structure|broken structure|retest|突破|回踩/i.test(question))return 'breakout';
+    if(/(?:^|\s)mua(?=\s|[?.!,]|$)|\bbuy(?:ing)?\b|买入|买/i.test(question))return 'buy';
+    if(/(?:^|\s)bán(?=\s|[?.!,]|$)|\bsell(?:ing)?\b|卖出|卖/i.test(question))return 'sell';
+    return 'unknown';
+}
+
 form('analyze','marketStatus',async()=>{
     $('results').hidden=true;
     $('handoffText').hidden=true;
@@ -573,6 +615,10 @@ form('analyze','marketStatus',async()=>{
     delete $('handoffStatus').dataset.message;
     const market=$('market').value;
     const query=$('token').value.trim();
+    const question=$('reviewQuestion').value.trim();
+    const intent=classifyQuestion(question);
+    if(intent==='perpetual')throw new Error('questionPerp');
+    if(intent==='unknown')throw new Error('questionOutside');
     if(market==='DEX'&&!/^0x[0-9a-f]{40}$/i.test(query)){
         const found=await post('/tokens/search',{query},bearer);
         if($('market').value!=='DEX'||$('token').value.trim()!==query)return 'INVALID_TOKEN_QUERY';
@@ -580,7 +626,6 @@ form('analyze','marketStatus',async()=>{
         renderTokenMatches();
         return tokenMatches.length?'tokenMatchesFound':'noTokenMatches';
     }
-    const question=$('reviewQuestion').value.trim();
     const template=questionTemplate;
     let symbol;
     if(market==='CEX'){
@@ -592,6 +637,8 @@ form('analyze','marketStatus',async()=>{
             return spotMatches.length?'spotFound':'spotEmpty';
         }
         symbol=found.exact;
+        const ticker=question.match(/\$([A-Za-z][A-Za-z0-9]{0,19})\b/)?.[1]?.toUpperCase();
+        if(ticker&&ticker!==symbol&&ticker!==found.baseAsset)throw new Error('questionAsset');
     }
     const report=await post('/analysis',market==='CEX'?{market,symbol}:
         {market,token:query},bearer);
@@ -650,21 +697,24 @@ function renderQuestion(question,wyckoff,smc){
     $('questionAsked').hidden=!question;
     $('questionAnswer').hidden=!question;
     if(!question)return;
+    const intent=classifyQuestion(question);
     let key='questionFallback';
-    if(/đáy bao nhiêu|đáy (cấu trúc|gần nhất)|mức đáy|swing low|bottom|低点|底部/i.test(question)){
+    if(intent==='bottom'){
         const low=smc.evidence?.latest_swing_low?.price;
         $('questionAnswer').textContent=smc.status==='ANALYZED'&&Number.isFinite(low)&&low>0&&smc.analysis_timeframe
             ?t('bottomFound').replace('{tf}',smc.analysis_timeframe).replace('{price}',new Intl.NumberFormat(locale,{maximumSignificantDigits:10}).format(low))
             :t('bottomUnknown');
         return;
     }
-    if(/đảo chiều|reversal|反转|quét đáy/i.test(question)){
+    if(intent==='reversal'){
         key=wyckoff.status!=='ANALYZED'?'unavailable':
             wyckoff.evidence?.events?.some(event=>event.code==='SPRING')?'reversalSeen':'reversalMissing';
-    }else if(/phá|kiểm tra lại vùng|breakout|break structure|broken structure|retest|突破|回踩/i.test(question)){
+    }else if(intent==='breakout'){
         key=smc.status!=='ANALYZED'?'unavailable':
             smc.evidence?.events?.some(event=>event.confirmation==='CLOSE')?'breakoutSeen':'breakoutMissing';
-    }else if(/mua|buy|买/i.test(question)){
+    }else if(intent==='sell'){
+        key='sellFocus';
+    }else if(intent==='buy'){
         key='purchaseFocus';
     }
     $('questionAnswer').textContent=t(key);

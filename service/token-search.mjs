@@ -66,7 +66,8 @@ export async function findSpotPairs(query){
     if(!/^[\p{L}\p{N}]{1,32}$/u.test(term))throw new AccessError('INVALID_CEX_SYMBOL',400);
     try{
         const symbols=await getSpotCatalog();
-        if(symbols.some(row=>row.symbol===term))return {exact:term,pairs:[]};
+        const exact=symbols.find(row=>row.symbol===term);
+        if(exact)return {exact:term,baseAsset:exact.baseAsset,pairs:[]};
         const pairs=symbols.filter(row=>row.baseAsset===term||row.symbol.startsWith(term))
             .sort((a,b)=>Number(b.baseAsset===term)-Number(a.baseAsset===term)||
                 Number(b.quoteAsset==='USDT')-Number(a.quoteAsset==='USDT')||a.symbol.localeCompare(b.symbol))
