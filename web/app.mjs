@@ -157,7 +157,7 @@ const messages = {
     invalidSpend:['Nhập số lượng lớn hơn 0 và mã hoặc địa chỉ tài sản dùng để mua.','Enter a positive amount and a payment asset symbol or address.','请输入大于零的数量以及支付资产的符号或地址。'],
     manualTransaction:['Không tìm thấy giao dịch?','Can’t find your transaction?','找不到交易？'],
     waitingForChain:['Đang tìm giao dịch đã xác nhận trên BSC…','Looking for a confirmed transaction on BSC…','正在 BSC 上查找已确认的交易…'],
-    transactionNotFound:['Chưa thấy giao dịch. Nếu anh vừa xác nhận trong ví, chờ một chút rồi bấm Mở phân tích lại.','No transaction found yet. If you just confirmed in the wallet, wait briefly and try Unlock analysis again.','尚未找到交易。如果刚在钱包中确认，请稍候再点击解锁分析。'],
+    transactionNotFound:['Chưa thấy giao dịch. Nếu bạn vừa xác nhận trong ví, chờ một chút rồi bấm Mở phân tích lại.','No transaction found yet. If you just confirmed in the wallet, wait briefly and try Unlock analysis again.','尚未找到交易。如果刚在钱包中确认，请稍候再点击解锁分析。'],
     DISCOVERY_UNAVAILABLE:['Chưa thể tự tìm giao dịch. Anh có thể dán mã giao dịch từ ví ở mục dự phòng.','Automatic lookup is unavailable. You can paste the transaction hash from your wallet in the fallback section.','暂时无法自动查找。可在备用选项中粘贴钱包里的交易哈希。'],
     tokenSearchLabel:['Tên, mã hoặc địa chỉ token trên BSC','BSC token name, symbol or address','BSC 代币名称、符号或地址'],
     chooseToken:['Chọn đúng token BSC','Choose the BSC token','选择正确的 BSC 代币'],
