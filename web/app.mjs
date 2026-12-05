@@ -1,5 +1,26 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    "scopeHeading": [
+        "Phạm vi phân tích",
+        "Analysis scope",
+        "分析范围"
+    ],
+    "scopeMarkets": [
+        "Binance Spot hỗ trợ các cặp giao dịch có dữ liệu nến. Trên DEX BSC, tìm token theo tên, mã hoặc địa chỉ hợp đồng và chọn đúng token khi có nhiều kết quả.",
+        "Binance Spot supports trading pairs with candle data. On BSC DEX, find a token by name, symbol, or contract address and select the intended token if several match.",
+        "Binance 现货支持有 K 线数据的交易对。在 BSC DEX 上可按名称、符号或合约地址查找代币，若有多个匹配项，请选择正确的代币。"
+    ],
+    "scopeChecks": [
+        "Decision Check dùng nến đã đóng để kiểm tra dấu hiệu quét đáy, đảo chiều, phá cấu trúc và kiểm tra lại vùng giá. Khi có dữ liệu phù hợp, dApp có thể chỉ ra đáy cấu trúc gần nhất đã quan sát. Nếu dữ liệu nến hoặc bằng chứng thanh khoản, kiểm tra lại vùng còn thiếu, kết quả sẽ nêu giới hạn đó.",
+        "Decision Check uses closed candles to check for low sweeps, reversals, structure breaks, and retests. When the data supports it, it can show the most recent observed swing low. The report flags missing candle, liquidity, or retest evidence.",
+        "Decision Check 使用已收盘的 K 线检查扫低点、反转、结构突破和回踩。数据充分时可显示最近已观察到的波段低点。报告会指出 K 线、流动性或回踩证据的缺失。"
+    ],
+    "scopeAgent": [
+        "Dán nhận xét vào AI Agent của bạn hoặc Binance AI Pro để tiếp tục đánh giá trước khi giao dịch. Nhận xét kèm nguồn, thời điểm dữ liệu và điều kiện cần theo dõi. Nếu muốn thực thi qua Binance Agentic Wallet, hãy yêu cầu xem trước và tự xác nhận riêng.",
+        "Paste the review into your AI agent or Binance AI Pro for further evaluation before trading. The review includes the source, data cutoff, and conditions to watch. To proceed through Binance Agentic Wallet, request a preview and confirm separately.",
+        "将分析粘贴到你的 AI 助手或 Binance AI Pro，在交易前继续评估。分析包含来源、数据截止时间及观察条件。如需通过 Binance Agentic Wallet 执行，请先请求预览，再单独确认。"
+    ]
+,
     "howHeading": [
         "Hướng dẫn sử dụng",
         "How to use Decision Check",
@@ -46,9 +67,9 @@ const messages = {
         "点击复制分析给 AI 助手，然后粘贴到你的 AI 助手或 Binance AI Pro 对话中。你可以追问决策前还应核对什么。如果决定交易，请让助手在 Binance Agentic Wallet 中预览交易，核对金额、费用和风险后再单独确认。"
     ],
     "aboutHeading": [
-        "Vì sao có Decision Check?",
-        "Why Decision Check exists",
-        "为什么创建 Decision Check？"
+        "Tầm nhìn và sứ mệnh",
+        "Vision and mission",
+        "愿景与使命"
     ],
     "aboutOrigin": [
         "Một AI Agent có thể giúp chuẩn bị giao dịch rất nhanh. Decision Check ra đời từ câu hỏi nên kiểm tra bằng chứng nào trước khi người dùng chọn xác nhận. Ví dụ, giá bật lên sau khi quét đáy có thể là dấu hiệu ban đầu. Để gọi là đảo chiều, cần xem cấu trúc và điều kiện xác nhận.",
