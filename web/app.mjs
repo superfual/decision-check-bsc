@@ -71,17 +71,13 @@ const messages = {
         "Vision and mission",
         "愿景与使命"
     ],
-    "aboutOrigin": [
-        "Một AI Agent có thể giúp chuẩn bị giao dịch rất nhanh. Decision Check ra đời từ câu hỏi nên kiểm tra bằng chứng nào trước khi người dùng chọn xác nhận. Ví dụ, giá bật lên sau khi quét đáy có thể là dấu hiệu ban đầu. Để gọi là đảo chiều, cần xem cấu trúc và điều kiện xác nhận.",
-        "An AI agent can prepare a transaction quickly. Decision Check began with a question about what evidence a user should inspect before confirming. A bounce after a low is swept may be an early sign. Calling it a reversal requires checking structure and confirmation conditions.",
-        "AI 助手可以迅速准备交易。Decision Check 源于一个问题：用户确认之前应该核查哪些证据？扫过低点后的反弹可能是早期信号，判断反转还需要检查市场结构和确认条件。"
-    ],
+    "aboutOrigin": ["Một AI Agent có thể giúp chuẩn bị giao dịch rất nhanh trên Ví Agentic của chúng ta. Decision Check ra đời từ câu hỏi nên kiểm tra bằng chứng nào trước khi chúng ta chọn xác nhận. Ví dụ, giá bật lên sau khi quét đáy có thể là dấu hiệu ban đầu. Để gọi là đảo chiều, cần xem cấu trúc và điều kiện xác nhận.","An AI Agent can quickly prepare a transaction in our Agentic Wallet. Decision Check started with a question about which evidence to review before confirming. For example, a price bounce after a sweep of a low may be an early sign. Calling it a reversal requires checking market structure and confirmation conditions.","AI Agent 可以在我们的 Agentic Wallet 中快速准备交易。Decision Check 源于一个问题，即在确认之前应检查哪些证据。比如，扫过低点后的反弹可能是早期信号。要判断是否反转，还需检查市场结构和确认条件。"],
     "aboutVision": [
         "Tầm nhìn",
         "Vision",
         "愿景"
     ],
-    "aboutVisionText": ["Thúc đẩy hệ sinh thái Binance Agentic Wallet và đưa AI vào giao dịch on-chain theo cách an toàn hơn, minh bạch và có thể kiểm chứng.","Grow the Binance Agentic Wallet ecosystem and advance safer, transparent, verifiable AI-assisted on-chain trading.","推动 Binance Agentic Wallet 生态发展，促进更安全、透明、可验证的 AI 辅助链上交易。"],
+    "aboutVisionText": ["Thúc đẩy hệ sinh thái dApp dành cho Binance Agentic Wallet và đưa AI Agent vào giao dịch on-chain theo cách an toàn hơn, minh bạch và có thể kiểm chứng.","Grow the dApp ecosystem for Binance Agentic Wallet and bring AI Agents into on-chain trading in a safer, transparent and verifiable way.","推动面向 Binance Agentic Wallet 的 dApp 生态发展，让 AI Agent 以更安全、透明、可验证的方式参与链上交易。"],
     "aboutMission": [
         "Sứ mệnh",
         "Mission",
