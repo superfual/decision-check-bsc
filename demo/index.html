@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decision Check BSC · Demo</title><link rel="icon" type="image/png" href="/logo.png"><style>
 :root{color-scheme:dark;--panel:#142334;--line:#30485b;--a:#84f4cc;--m:#b6c8d6}*{box-sizing:border-box}body{margin:0;background:#0c1521;color:#f4f8fa;font:16px/1.55 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:34px 20px 70px}header{border-bottom:1px solid var(--line);padding-bottom:16px;display:flex;justify-content:space-between;gap:10px}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:28px 0 10px}h2{font-size:21px;margin:0 0 12px}p{margin:0 0 12px}.muted{color:var(--m)}.fee{color:var(--a)}section{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;margin-top:18px}label{display:block;margin:10px 0;color:var(--m)}input,select,button,textarea{display:block;font:inherit;border:1px solid var(--line);border-radius:7px;background:#101b26;color:#fff;padding:8px 11px}input,select,textarea{width:100%;margin-top:4px}button{margin-top:12px;cursor:pointer;border-color:var(--a);color:var(--a)}button:disabled{opacity:.55;cursor:wait}textarea{min-height:110px}a{color:var(--a)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:var(--m)}[hidden]{display:none!important}.err{color:#ffa7a3}
-</style></head><body><main><header><a href="/" style="display:inline-flex;align-items:center;gap:8px"><img src="/logo.png" width="38" height="38" alt=""><span id="back">Về dApp</span></a><select id="language" aria-label="Language" style="width:auto"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></header><h1 id="title">Demo Wyckoff và SMC</h1><p id="note" class="muted">Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.</p><label><span id="marketLabel">Thị trường</span><select id="market"><option value="spot">Binance Spot · BNBUSDT</option><option value="dex" selected>BSC DEX · CAKE</option></select></label><form id="trial"><label><span id="questionLabel"></span><textarea id="question" rows="2" maxlength="280"></textarea></label><button id="run"></button></form><p id="status" role="status"></p><div id="result" hidden><section><h2 id="contextTitle">H4 · Bối cảnh</h2><p id="context"></p></section><section><h2>Wyckoff · H1</h2><p id="wyckoff"></p><h2>SMC · H1</h2><p id="smc"></p></section><section><h2 id="watchTitle">Điều kiện theo dõi</h2><p id="watch"></p><button id="copyReview"></button><p id="copyStatus" role="status"></p><textarea id="manualCopy" hidden readonly aria-label="Review"></textarea></section></div></main><script>
+</style></head><body><main><header><a href="/" style="display:inline-flex;align-items:center;gap:8px"><img src="/logo.png" width="38" height="38" alt=""><span id="back">Về dApp</span></a><select id="language" aria-label="Language" style="width:auto"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></header><h1 id="title">Demo Wyckoff và SMC</h1><p id="note" class="muted">Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.</p><label><span id="marketLabel">Thị trường</span><select id="market"><option value="spot">Binance Spot · BNBUSDT</option><option value="dex" selected>BSC DEX · CAKE</option></select></label><form id="trial"><label><span id="questionLabel"></span><textarea id="question" rows="2" maxlength="280"></textarea></label><button id="run"></button></form><p id="status" role="status"></p><div id="result" hidden><section><h2 id="snapshotTitle"></h2><p id="snapshot" class="muted"></p><p id="verdict"></p></section><section><h2 id="contextTitle">H4 · Bối cảnh</h2><p id="context"></p></section><section><h2>Wyckoff · H1</h2><p id="wyckoff"></p><h2>SMC · H1</h2><p id="smc"></p></section><section><h2 id="watchTitle">Điều kiện theo dõi</h2><p id="watch"></p><button id="copyReview"></button><p id="copyStatus" role="status"></p><textarea id="manualCopy" hidden readonly aria-label="Review"></textarea></section></div></main><script>
 const copy={
 vi:{labels:['Về dApp','Demo Wyckoff và SMC','Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.','Thị trường','H4 · Bối cảnh','Điều kiện theo dõi'],
 spot:['Giá vẫn ở trong biên H4.','Giá quét đáy rồi đóng trở lại trong biên. Có dấu hiệu spring.','Nến H1 chưa đóng trên đỉnh gần nhất. Đảo chiều chưa được xác nhận.','Theo dõi nến H1 đóng trên đỉnh gần nhất và phản ứng khi giá quay lại vùng đó.'],
@@ -16,6 +16,29 @@ const text={
   en:['What would you like to check?','I want to buy $CAKE at the current price. Is there enough evidence of a reversal?','Analyze sample data','Copy sample review','Sample review copied.','Copy the text below manually.','This demo illustrates a buy or reversal question for the selected market.','Decision Check · Synthetic data for demonstration only.'],
   'zh-Hans':['你想检查什么？','我想按当前价格买入 $CAKE。反转证据充分了吗？','分析示例数据','复制示例分析','已复制示例分析。','请手动复制下方内容。','此演示展示所选市场的买入或反转问题。','Decision Check · 模拟数据，仅供演示。']
 };
+const sample={
+  spot:{price:598,low:587,floor:590,ceiling:615,close:592,high:604,volume:1.4},
+  dex:{price:2.42,low:2.25,floor:2.30,ceiling:2.55,close:2.33,high:2.40,volume:1.6}
+};
+const evidence={
+  vi:['Bằng chứng từ nến mẫu','Nến H1 mẫu đóng lúc 15:00 UTC ngày 05/12/2026','Giá đóng','Chưa xác nhận đảo chiều.','Biên H4','Đáy bị quét','Nến hồi đóng tại','Khối lượng nến hồi so với trung bình mẫu','Mốc cấu trúc H1','Đợi nến H1 đóng trên','Theo dõi giá kiểm tra lại và giữ trên'],
+  en:['Sample candle evidence','Sample H1 candle closed at 15:00 UTC on Dec 5, 2026','Closing price','Reversal unconfirmed.','H4 range','Sweep low','Recovery candle close','Recovery volume versus sample average','H1 structure level','Watch for an H1 close above','Watch for a retest that holds above'],
+  'zh-Hans':['示例 K 线证据','示例 H1 K 线于 2026 年 12 月 5 日 15:00 UTC 收盘','收盘价','反转尚未确认。','H4 区间','扫低价位','回升 K 线收盘价','回升 K 线成交量相对示例均值','H1 结构关键位','关注 H1 是否收于此价位上方','关注回踩能否守住此价位']
+};
+function reportValues(){
+  const labels=evidence[language.value], data=sample[market.value];
+  const format=new Intl.NumberFormat(language.value,{style:'currency',currency:'USD'});
+  const money=amount=>format.format(amount);
+  const base=copy[language.value][market.value];
+  return [
+    labels[1]+' · '+labels[2]+' '+money(data.price),
+    labels[3],
+    labels[4]+' '+money(data.floor)+'–'+money(data.ceiling)+'. '+base[0],
+    labels[5]+' '+money(data.low)+' · '+labels[6]+' '+money(data.close)+' · '+labels[7]+' '+new Intl.NumberFormat(language.value).format(data.volume)+'×. '+base[1],
+    labels[8]+' '+money(data.high)+' · '+labels[2]+' '+money(data.price)+'. '+base[2],
+    (market.value==='dex'?labels[10]:labels[9])+' '+money(data.high)+'. '+base[3]
+  ];
+}
 const byId=id=>document.getElementById(id);
 const language=byId('language'),market=byId('market'),question=byId('question');
 const stored=localStorage.getItem('decision-check-language');
@@ -25,6 +48,7 @@ function render(){
   document.documentElement.lang=language.value;
   const selected=copy[language.value], words=text[language.value];
   show(['back','title','note','marketLabel','contextTitle','watchTitle'],selected.labels);
+  byId('snapshotTitle').textContent=evidence[language.value][0];
   show(['questionLabel','run','copyReview'],[words[0],words[2],words[3]]);
   question.value=words[1].replace('$CAKE',market.value==='dex'?'$CAKE':'$BNB');
   byId('status').textContent='';
@@ -44,15 +68,15 @@ byId('trial').addEventListener('submit',event=>{
   byId('copyStatus').textContent='';
   byId('manualCopy').hidden=true;
   byId('result').hidden=!valid;
-  if(valid)show(['context','wyckoff','smc','watch'],copy[language.value][market.value]);
+  if(valid)show(['snapshot','verdict','context','wyckoff','smc','watch'],reportValues());
 });
 question.addEventListener('input',()=>{byId('result').hidden=true;});
 byId('copyReview').addEventListener('click',async()=>{
   const words=text[language.value], labels=copy[language.value].labels;
-  const values=copy[language.value][market.value];
+  const [snapshot,verdict,context,wyckoff,smc,watch]=reportValues();
   const output=byId('manualCopy');
-  output.value=[words[7],market.options[market.selectedIndex].text,question.value,labels[4]+' · '+values[0],
-    'Wyckoff · '+values[1],'SMC · '+values[2],labels[5]+' · '+values[3]].join('\n');
+  output.value=[words[7],market.options[market.selectedIndex].text,question.value,snapshot,verdict,labels[4]+' · '+context,
+    'Wyckoff · '+wyckoff,'SMC · '+smc,labels[5]+' · '+watch].join('\n');
   try{await navigator.clipboard.writeText(output.value);byId('copyStatus').textContent=words[4];}
   catch{output.hidden=false;output.select();byId('copyStatus').textContent=words[5];}
 });
