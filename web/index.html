@@ -4,33 +4,38 @@
 .brand{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;letter-spacing:.02em;white-space:nowrap}.brand img{display:block;width:42px;height:42px}.brand small{color:var(--a);font-size:.7em;margin-inline-start:5px}header{align-items:center;flex-wrap:wrap}header>label{margin:0}
 .questionExamples{display:flex;flex-wrap:wrap;gap:8px}.questionExamples button{margin-top:6px;font-size:.88em}#reviewQuestion{min-height:66px}#questionAnswer{border-inline-start:3px solid var(--a);padding-inline-start:12px}
 
-:root{--panel:#12264a;--line:#385d91;--a:#8af4d1;--m:#c9dcf2}
-body{background:#08162c;font-family:system-ui,sans-serif}
-main{max-width:1140px;padding:26px 20px 64px}
+:root{--panel:#112440;--line:#33567a;--a:#8af4d1;--m:#c9dcf2}
+body{background:radial-gradient(ellipse at 85% 0%,#132c53 0%,transparent 46%),#08162b}
+main{width:100%;max-width:none;padding:24px clamp(12px,2.35vw,36px) 56px}
 header{border:0;padding:0 0 16px}
 header .brand{order:-1;margin-inline-end:auto}
-.hero{padding:clamp(20px,4vw,38px);background:linear-gradient(115deg,#153b78,#11558a);border-bottom:3px solid #57d6ce}
-.hero h1{margin:0 0 12px;max-width:19ch}
+.hero{padding:clamp(22px,3.1vw,52px);background:radial-gradient(ellipse at 90% 0%,#216395 0%,transparent 65%),linear-gradient(114deg,#102751,#154777 72%,#114361);border:1px solid #4376a3;border-bottom:3px solid #59d4cc;border-radius:10px;box-shadow:0 12px 32px #020b1b60}
+.hero h1{margin:0 0 12px;max-width:28ch}
 .hero p:last-child{margin-bottom:0}
-.dashboard{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
-.workspace,.tiles{min-width:0;display:grid;gap:10px}
-.workspace section,.tiles section{margin:0;border-radius:2px}
-.workspace>section:first-child{border-top:3px solid #64dcca;background:#143365}
-.workspace>section>h2{font-size:clamp(20px,3vw,25px)}
-.tiles section{padding:0;background:#194582}
-.tiles section:nth-child(2){background:#24457f}
-.tiles section:nth-child(3){background:#125678}
-.tiles summary{min-height:78px;padding:20px;color:#fff;font-weight:700;cursor:pointer}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.workspace,.tiles{min-width:0;display:grid;gap:12px}
+.workspace section,.tiles section{margin:0;border-radius:8px}
+.workspace>section{box-shadow:0 9px 24px #020b1b54}
+.workspace>section:first-child{border-top:2px solid #64dcca;background:linear-gradient(150deg,#193b65,#102945 72%)}
+.workspace>section>h2{font-size:clamp(20px,2.3vw,26px)}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.tiles section{min-width:0;padding:0;background:linear-gradient(145deg,#24528b,#17365e);box-shadow:inset 0 1px #9cc7ff20,0 8px 20px #020b1b45}
+.tiles section:nth-child(2){background:linear-gradient(145deg,#2d487f,#1a2d54)}
+.tiles section:nth-child(3){background:linear-gradient(145deg,#1a5876,#13364f)}
+.tiles section:has(details[open]){grid-column:1/-1}
+.tiles summary{min-height:100px;padding:20px;color:#fff;font-weight:700;cursor:pointer}
+.tiles summary:hover{background:#ffffff0b}
 .tiles details>*:not(summary){margin-inline:20px}
 .tiles ol,.tiles ul{padding-inline-start:21px}
 .tiles li{margin-block:0 12px}
-.tiles .demo-tile{padding:18px 20px;margin:0;background:#143760;border:1px solid var(--line)}
-button,select,input,textarea{border-radius:3px;background:#0b1c36}
+.tiles .demo-tile{min-height:102px;padding:18px 20px;margin:0;background:linear-gradient(145deg,#204569,#152e4b);border:1px solid var(--line);border-radius:8px}
+button,select,input,textarea{border-radius:5px;background:#0a1b31}
 #join>button,#analyze>button,#copyWatch{background:var(--a);color:#102b44;font-weight:700}
-#marketPane #results>section{margin-top:16px;background:#173968}
+#marketPane #results>section{margin-top:16px;background:linear-gradient(145deg,#1a3d64,#122c49)}
 :where(a,button,summary,input,select,textarea):focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:760px){.dashboard{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.tiles section:has(details[open]){grid-column:1/-1}.tiles summary{padding:15px;min-height:64px}}
-@media(max-width:380px){main{padding-inline:12px}.tiles{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px) and (min-width:761px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles summary,.tiles .demo-tile{min-height:64px}}
+@media(max-width:760px){.dashboard{grid-template-columns:minmax(0,1fr);gap:12px}.tiles summary,.tiles .demo-tile{padding:15px;min-height:66px}}
+@media(max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main><header><label><select id="locale" aria-label="Language"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></label><a class="brand" href="/" aria-label="Decision Check BSC"><img src="/logo.png" width="42" height="42" alt=""><strong>Decision Check<small>BSC</small></strong></a><a href="https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code"><span data-i18n="contract">Contract BSC</span></a></header>
 <div class="hero"><h1><span data-i18n="title">Đọc thị trường trước khi quyết định</span></h1><p class="muted"><span data-i18n="intro">So sánh bằng chứng Wyckoff và SMC trên Binance Spot hoặc DEX BSC.</span></p><p class="fee"><span data-i18n="fee">Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.</span></p></div>
