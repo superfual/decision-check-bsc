@@ -1,5 +1,41 @@
 const $=id=>document.getElementById(id);
 const messages = {
+    "priceEvidenceTitle": [
+        "Bằng chứng giá",
+        "Price evidence",
+        "价格证据"
+    ],
+    "priceClose": [
+        "Nến {tf} gần nhất đã đóng tại {close}",
+        "Latest closed {tf} candle: {close}",
+        "最近一根已收盘 {tf} K 线：{close}"
+    ],
+    "priceRange": [
+        "Wyckoff {tf} · Biên quan sát từ {low} đến {high}",
+        "Wyckoff {tf} · Observed range {low} to {high}",
+        "Wyckoff {tf} · 观察区间 {low} 至 {high}"
+    ],
+    "priceSwings": [
+        "SMC {tf} · Đáy cấu trúc {low}, đỉnh cấu trúc {high}",
+        "SMC {tf} · Swing low {low}, swing high {high}",
+        "SMC {tf} · 波段低点 {low}，高点 {high}"
+    ],
+    "priceBreak": [
+        "SMC {tf} · Nến đóng {close} vượt mốc cấu trúc {level} theo hướng {side}",
+        "SMC {tf} · Candle close {close} broke structure at {level} ({side})",
+        "SMC {tf} · 收盘价 {close} 突破结构位 {level}（{side}）"
+    ],
+    "priceMissing": [
+        "Chưa có đủ số liệu giá để hiển thị.",
+        "Price evidence is unavailable.",
+        "暂无足够的价格证据。"
+    ],
+    "priceSource": [
+        "Nguồn nến",
+        "Candle source",
+        "K 线来源"
+    ]
+,
     "questionOutside": [
         "Chưa hiểu câu hỏi giao dịch này. Hãy thử hỏi về mua, bán, đảo chiều, phá cấu trúc hoặc đáy gần nhất. Để trống nếu muốn xem tổng quan.",
         "This trading question was not recognized. Try asking about a buy, sell, reversal, break of structure or recent low. Leave it blank for an overview.",
@@ -627,7 +663,7 @@ form('analyze','marketStatus',async()=>{
         return tokenMatches.length?'tokenMatchesFound':'noTokenMatches';
     }
     const template=questionTemplate;
-    let symbol;
+    let symbol,quoteAsset;
     if(market==='CEX'){
         const input=$('symbol').value.trim();
         const found=await post('/spot/lookup',{query:input},bearer);
@@ -637,6 +673,7 @@ form('analyze','marketStatus',async()=>{
             return spotMatches.length?'spotFound':'spotEmpty';
         }
         symbol=found.exact;
+        quoteAsset=found.quoteAsset;
         const ticker=question.match(/\$([A-Za-z][A-Za-z0-9]{0,19})\b/)?.[1]?.toUpperCase();
         if(ticker&&ticker!==symbol&&ticker!==found.baseAsset)throw new Error('questionAsset');
     }
@@ -645,7 +682,7 @@ form('analyze','marketStatus',async()=>{
     latestReport=report;
     reviewedQuestion=question;
     reviewedTemplate=template;
-    reviewedMarket=market==='DEX'?{venue:'BSC DEX',chainId:56,token:query}:{venue:'Binance Spot',pair:report.snapshot.symbol};
+    reviewedMarket=market==='DEX'?{venue:'BSC DEX',chainId:56,token:query}:{venue:'Binance Spot',pair:report.snapshot.symbol,quoteAsset};
     $('walletNext').hidden=market!=='DEX';
     renderReview(report);
     $('results').hidden=false;
@@ -689,7 +726,38 @@ function renderReview(report){
         item.textContent=t(key);
         return item;
     }));
+    renderPriceEvidence(report);
     $('rawReport').textContent=JSON.stringify({wyckoff,smc,dex_confirmation:report.dex_confirmation},null,2);
+}
+
+function renderPriceEvidence({snapshot,wyckoff,smc}){
+    const tf=smc.analysis_timeframe??wyckoff.analysis_timeframe;
+    const unit=snapshot.currency??reviewedMarket?.quoteAsset??'';
+    const valid=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))&&Number(value)>0;
+    const fmt=new Intl.NumberFormat(locale,{maximumSignificantDigits:12});
+    const price=value=>valid(value)?[fmt.format(Number(value)),unit].filter(Boolean).join(' '):'—';
+    const line=(key,values)=>Object.entries(values).reduce((text,[name,value])=>text.replace('{'+name+'}',value),t(key));
+    const rows=[];
+    const close=snapshot.bars?.[tf]?.at(-1)?.[4];
+    if(valid(close))rows.push(line('priceClose',{tf,close:price(close)}));
+    const range=wyckoff.evidence?.trading_range;
+    if(valid(range?.support)&&valid(range?.resistance)){
+        rows.push(line('priceRange',{tf:wyckoff.analysis_timeframe,low:price(range.support),high:price(range.resistance)}));
+    }
+    const low=smc.evidence?.latest_swing_low?.price, high=smc.evidence?.latest_swing_high?.price;
+    if(valid(low)||valid(high))rows.push(line('priceSwings',{tf,low:price(low),high:price(high)}));
+    const direction=['BULLISH','BEARISH'].find(side=>smc.directions?.[side]?.pass===true);
+    const broken=smc.directions?.[direction]?.checks?.find(check=>check.rule==='break_within_10_bars'&&check.pass)?.evidence;
+    if(valid(broken?.broken_swing_price)&&valid(broken?.break_price)){
+        rows.push(line('priceBreak',{tf,close:price(broken.break_price),level:price(broken.broken_swing_price),side:t(direction==='BULLISH'?'up':'down')}));
+    }
+    if(!rows.length)rows.push(t('priceMissing'));
+    if(snapshot.source)rows.push(t('priceSource')+' · '+snapshot.source);
+    $('priceEvidence').replaceChildren(...rows.map(text=>{
+        const item=document.createElement('li');
+        item.textContent=text;
+        return item;
+    }));
 }
 
 function renderQuestion(question,wyckoff,smc){
@@ -747,6 +815,9 @@ $('copyWatch').addEventListener('click',()=>{
         reviewedMarket.token?'BSC · '+reviewedMarket.token:null,
         $('questionAsked').hidden?null:t('questionLabel')+' '+$('questionAsked').textContent,
         ...summary,
+        '',
+        t('priceEvidenceTitle'),
+        ...[...$('priceEvidence').children].map(item=>'- '+item.textContent),
         '',
         t('watch'),
         ...watch,

@@ -67,7 +67,7 @@ export async function findSpotPairs(query){
     try{
         const symbols=await getSpotCatalog();
         const exact=symbols.find(row=>row.symbol===term);
-        if(exact)return {exact:term,baseAsset:exact.baseAsset,pairs:[]};
+        if(exact)return {exact:term,baseAsset:exact.baseAsset,quoteAsset:exact.quoteAsset,pairs:[]};
         const pairs=symbols.filter(row=>row.baseAsset===term||row.symbol.startsWith(term))
             .sort((a,b)=>Number(b.baseAsset===term)-Number(a.baseAsset===term)||
                 Number(b.quoteAsset==='USDT')-Number(a.quoteAsset==='USDT')||a.symbol.localeCompare(b.symbol))
