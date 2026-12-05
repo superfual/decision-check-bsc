@@ -81,21 +81,13 @@ const messages = {
         "Vision",
         "愿景"
     ],
-    "aboutVisionText": [
-        "Mỗi quyết định đều có cơ sở để kiểm chứng. Người dùng có thể xem dữ liệu đến từ đâu, quy tắc nào đã đạt và bằng chứng nào còn thiếu.",
-        "Verify the rules behind every decision. Users can see where the data came from, which rules passed, and what evidence is still missing.",
-        "核验每个决策背后的规则。用户可以查看数据来源、哪些规则已满足，以及还缺少哪些证据。"
-    ],
+    "aboutVisionText": ["Thúc đẩy hệ sinh thái Binance Agentic Wallet và đưa AI vào giao dịch on-chain theo cách an toàn hơn, minh bạch và có thể kiểm chứng.","Grow the Binance Agentic Wallet ecosystem and advance safer, transparent, verifiable AI-assisted on-chain trading.","推动 Binance Agentic Wallet 生态发展，促进更安全、透明、可验证的 AI 辅助链上交易。"],
     "aboutMission": [
         "Sứ mệnh",
         "Mission",
         "使命"
     ],
-    "aboutMissionText": [
-        "Áp dụng các quy tắc Wyckoff và SMC trên nến đã đóng của Binance Spot và DEX trên BSC, rồi diễn giải kết quả dễ đọc để người dùng và AI Agent cùng đánh giá trước khi giao dịch.",
-        "Apply Wyckoff and SMC rules to closed candles on Binance Spot and BSC DEX markets, then explain the result in plain language so the user and AI agent can evaluate it before trading.",
-        "对 Binance 现货及 BSC DEX 市场的已收盘 K 线应用 Wyckoff 和 SMC 规则，以易懂的语言呈现结果，帮助用户与 AI 助手在交易前共同评估。"
-    ],
+    "aboutMissionText": ["Giúp người dùng kiểm tra giả định về thị trường trước khi quyết định giao dịch on-chain qua Binance Agentic Wallet. Decision Check dùng Wyckoff và SMC trên nến đã đóng để chỉ ra tín hiệu nào đã được xác nhận, bằng chứng nào còn thiếu và điều gì cần theo dõi tiếp.","Help users test market assumptions before deciding whether to trade on-chain through Binance Agentic Wallet. Decision Check applies Wyckoff and SMC to closed candles to show which signals are confirmed, what evidence is missing, and what to watch next.","帮助用户在决定是否通过 Binance Agentic Wallet 进行链上交易前检验市场假设。Decision Check 对已收盘的 K 线应用 Wyckoff 和 SMC，说明哪些信号已确认、还缺少哪些证据，以及下一步应观察什么。"],
     "aboutBenefit": [
         "Người dùng thấy tín hiệu nào đã xác nhận và khi nào nên kiểm tra lại. AI Agent nhận được nhận xét kèm nguồn, thời điểm dữ liệu và điều kiện theo dõi để tiếp tục cuộc trao đổi. Agent ID gắn quyền sử dụng với ví đã xác minh. Người dùng giữ quyền quyết định và tự xác nhận giao dịch qua Binance Agentic Wallet.",
         "Users see which signals are confirmed and when to recheck. Their AI agent gets the review with its source, data cutoff, and conditions to watch. Agent ID ties access to the verified wallet. The user decides and confirms any transaction through Binance Agentic Wallet.",
