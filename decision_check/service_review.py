@@ -4,7 +4,7 @@ import sys
 
 from .dex_data import address
 from .dex_review import review
-from .market import DataError
+from .market import DataError, SpotRateLimit
 from .web_review import market_review
 from .portfolio_insider.brain import PortfolioInsiderAgent
 
@@ -36,6 +36,9 @@ def analyze_request(data):
 if __name__ == '__main__':
     try:
         print(json.dumps(analyze_request(json.load(sys.stdin)), allow_nan=False))
+    except SpotRateLimit as exc:
+        print(json.dumps({'error': str(exc), 'retry_after': exc.retry_after}))
+        sys.exit(2)
     except (DataError, KeyError, TypeError, ValueError) as exc:
         print(json.dumps({'error': str(exc)}))
         sys.exit(2)

@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {Interface} from 'ethers';
 import {ACTIVATION, AccessError} from './access.mjs';
 import {createBrowserAccess} from './browser-access.mjs';
-import {findSpotPairs,searchBscTokens} from './token-search.mjs';
+import {deferSpotRequests,findSpotPairs,requireSpotAvailability,searchBscTokens} from './token-search.mjs';
 import {createReceipts} from './receipts.mjs';
 import {createAgentTools} from './agent-tools.mjs';
 
@@ -37,11 +37,20 @@ const staticFiles={
 
 export function createApi({access,receipts,analyze,audience}) {
     let runningReviews=0;
+    const spotReviews=new Map();
     async function review(input){
+        const spot=input.market==='CEX';
+        if(spot&&spotReviews.has(input.symbol))return spotReviews.get(input.symbol);
+        if(spot)requireSpotAvailability();
         if(runningReviews>=4)throw new AccessError('REVIEW_BUSY',503);
         runningReviews++;
-        try{return await analyze(input);}
-        finally{runningReviews--;}
+        const request=Promise.resolve().then(()=>analyze(input));
+        if(spot)spotReviews.set(input.symbol,request);
+        try{return await request;}
+        finally{
+            if(spot)spotReviews.delete(input.symbol);
+            runningReviews--;
+        }
     }
     const agent=createAgentTools({access,review,findSpotPairs,searchBscTokens});
     return createServer(async(req,res)=>{
@@ -141,6 +150,10 @@ async function runMarketReview(input) {
                 try {
                     const result=JSON.parse(stdout);
                     if(!error) return resolve(result);
+                    if(input.market==='CEX'&&result.error==='SPOT_RATE_LIMITED'){
+                        deferSpotRequests(result.retry_after);
+                        return reject(new AccessError('SPOT_RATE_LIMITED',503));
+                    }
                     if(error.code===2 && result.error) {
                         return reject(new AccessError('REVIEW_INPUT_OR_DATA_REJECTED',422));
                     }

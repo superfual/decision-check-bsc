@@ -159,6 +159,7 @@ const messages = {
     spotEmpty:['Không tìm thấy cặp Spot đang giao dịch. Hãy thử mã khác.','No active Spot pair found. Try a different symbol.','未找到正在交易的现货交易对，请尝试其他代码。'],
     spotSelected:['Đã chọn cặp. Bấm Phân tích để tiếp tục.','Pair selected. Select Analyze to continue.','已选择交易对。点击分析继续。'],
     INVALID_CEX_SYMBOL:['Nhập mã coin hoặc mã cặp Spot, ví dụ BNB hoặc BNBUSDT.','Enter a coin or Spot symbol, such as BNB or BNBUSDT.','请输入币种或现货交易对，例如 BNB 或 BNBUSDT。'],
+    SPOT_RATE_LIMITED:['Binance Spot đang tạm giới hạn truy cập. Vui lòng thử lại sau.','Binance Spot is temporarily rate limiting access. Please try again later.','币安现货数据暂时限制访问，请稍后重试。'],
     SPOT_LOOKUP_UNAVAILABLE:['Tạm thời không tra được danh sách cặp Spot. Hãy thử lại sau.','Spot pair lookup is temporarily unavailable. Try again shortly.','暂时无法查询现货交易对，请稍后重试。'],
     bottomChip:['Đáy gần nhất','Latest observed low','最近已观察低点'],
     bottomPrompt:['Đáy cấu trúc gần nhất đã quan sát được là bao nhiêu?','What is the latest observed swing low?','最近已观察到的结构低点是多少？'],

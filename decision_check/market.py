@@ -18,6 +18,12 @@ class DataError(ValueError):
     pass
 
 
+class SpotRateLimit(DataError):
+    def __init__(self, retry_after):
+        super().__init__('SPOT_RATE_LIMITED')
+        self.retry_after = retry_after
+
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
@@ -34,6 +40,8 @@ def read_json(url):
                 raise DataError('RESPONSE_TOO_LARGE')
             return json.loads(payload)
     except HTTPError as exc:
+        if exc.code in (418, 429) and url.startswith(SOURCES['SPOT'][0] + '/'):
+            raise SpotRateLimit(exc.headers.get('Retry-After')) from exc
         raise DataError(f'SOURCE_HTTP_{exc.code}') from exc
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         raise DataError('SOURCE_UNAVAILABLE_OR_INVALID') from exc
