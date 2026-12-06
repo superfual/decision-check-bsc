@@ -6,6 +6,7 @@ import {Interface} from 'ethers';
 import {ACTIVATION, AccessError} from './access.mjs';
 import {createBrowserAccess} from './browser-access.mjs';
 import {deferSpotRequests,findSpotPairs,requireSpotAvailability,searchBscTokens} from './token-search.mjs';
+import {createActivationCount} from './activation-count.mjs';
 import {createReceipts} from './receipts.mjs';
 import {createAgentTools} from './agent-tools.mjs';
 
@@ -35,7 +36,7 @@ const staticFiles={
     '/demo':['../demo/index.html','text/html'],
 };
 
-export function createApi({access,receipts,analyze,audience}) {
+export function createApi({access,receipts,analyze,audience,activationCount}) {
     let runningReviews=0;
     const spotReviews=new Map();
     async function review(input){
@@ -61,6 +62,7 @@ export function createApi({access,receipts,analyze,audience}) {
         }
         let status=200;
         try{
+            if(req.method==='GET'&&path==='/activation-count'&&activationCount)return reply(200,activationCount());
             if(req.method==='GET' && Object.hasOwn(staticFiles,path)) {
                 const [file,type]=staticFiles[path];
                 const raw=await readFile(new URL(file,import.meta.url));
@@ -185,6 +187,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);
         return iface.decodeFunctionResult('hasAccess',code)[0];
     }});
-    createApi({access,audience,receipts:receiptDirectory?createReceipts(receiptDirectory):null,analyze:runMarketReview})
+    createApi({access,audience,receipts:receiptDirectory?createReceipts(receiptDirectory):null,analyze:runMarketReview,activationCount:createActivationCount(rpc)})
         .listen(Number(process.env.PORT||8080),process.env.DECISION_CHECK_BIND||'127.0.0.1',()=>console.log('Decision Check web service listening'));
 }

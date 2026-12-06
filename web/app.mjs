@@ -422,6 +422,7 @@ let reviewedQuestion;
 let reviewedMarket;
 let tokenMatches=[];
 function translate(){
+    renderActivationCount();
     document.documentElement.lang=locale;
     for(const element of document.querySelectorAll('[data-i18n]'))element.textContent=t(element.dataset.i18n);
     for(const element of document.querySelectorAll('[data-message]'))element.textContent=t(element.dataset.message);
@@ -441,6 +442,33 @@ window.addEventListener('storage',event=>{
         locale=event.newValue;$('locale').value=locale;translate();
     }
 });
+let activationCount;
+function renderActivationCount(){
+    if(activationCount===undefined)return;
+    const element=$('activationCount');
+    const number=new Intl.NumberFormat(locale).format(activationCount);
+    element.textContent={
+        vi:number+' ví Agentic đã kích hoạt',
+        en:number+' Agentic wallets activated',
+        'zh-Hans':number+' 个 Agentic 钱包已激活',
+    }[locale];
+    element.hidden=false;
+}
+
+async function refreshActivationCount(){
+    try{
+        const response=await fetch('/activation-count');
+        if(!response.ok)return;
+        const data=await response.json();
+        if(!Number.isSafeInteger(data.count)||data.count<0)return;
+        activationCount=data.count;
+        renderActivationCount();
+    }catch { /* Keep the last verified count when the service is unreachable. */ }
+}
+
+void refreshActivationCount();
+setInterval(()=>{if(!document.hidden)void refreshActivationCount();},20_000);
+
 translate();
 const pilotRelink=new URLSearchParams(location.search).get('mode')==='relink';
 const enrollmentMode=pilotRelink?{mode:'relink'}:{};
