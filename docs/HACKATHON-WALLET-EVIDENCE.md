@@ -4,7 +4,7 @@
 
 - **Chain:** BNB Smart Chain (56)
 - **Contract:** [Decision Check AgentIdActivation](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
-- **Scan window:** BSC blocks 137226889 (deployment) through 137800990 inclusive. The cutoff block timestamp was 2026-12-06T17:14:02.000Z.
+- **Scan window:** BSC blocks 137226889 (deployment) through 137801396 inclusive. The cutoff block timestamp was 2026-12-06T17:17:05.000Z.
 - **Submission window:** 18 Nov 2026 08:00 UTC through 9 Dec 2026 08:00 UTC. The Agent Application Innovation Award requires a live product and at least 30 interacting Agent ID addresses. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
 | Wallet address | Block | Time (UTC) | Successful activation | Category |
@@ -39,3 +39,5 @@ Follow-up scan: blocks 137761326–137770872 returned 2 activation events and ad
 Follow-up scan: blocks 137770873–137778240 returned 2 activation events and added 2 independently verified unique addresses. All queried ranges returned successfully.
 
 Follow-up scan: blocks 137778241–137800990 returned 1 activation event(s) and added 1 independently verified unique address(es). All queried ranges returned successfully.
+
+Follow-up reconciliation: PublicNode and thirdweb both returned no Activated events in blocks 137800600–137801396 (including overlap with the preceding scan). The verified lower bound remains 12.
