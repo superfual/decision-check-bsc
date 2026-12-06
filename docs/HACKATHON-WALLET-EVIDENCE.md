@@ -1,10 +1,10 @@
 # Agent ID Hackathon — BSC interaction evidence
 
-**Verified lower bound: 9 distinct Agent ID holder addresses.** One is the project wallet. 8 are other distinct addresses, including one previously identified external tester. Binance determines official eligibility and the final count.
+**Verified lower bound: 11 distinct Agent ID holder addresses.** One is the project wallet. 10 are other distinct addresses, including one previously identified external tester. Binance determines official eligibility and the final count.
 
 - **Chain:** BNB Smart Chain (56)
 - **Contract:** [Decision Check AgentIdActivation](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
-- **Scan window:** BSC blocks 137226889 (deployment) through 137770872 inclusive. The cutoff block timestamp was 2026-12-06T13:28:00.000Z.
+- **Scan window:** BSC blocks 137226889 (deployment) through 137778240 inclusive. The cutoff block timestamp was 2026-12-06T14:23:17.000Z.
 - **Submission window:** 18 Nov 2026 08:00 UTC through 9 Dec 2026 08:00 UTC. The Agent Application Innovation Award requires a live product and at least 30 interacting Agent ID addresses. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
 | Wallet address | Block | Time (UTC) | Successful activation | Category |
@@ -18,6 +18,8 @@
 | `0xfce84d0eb02c8d451a5a8efe7f8d7cb6f5bc784a` | 137760436 | 2026-12-06T12:09:42.000Z | [BscScan receipt](https://bscscan.com/tx/0x2c9596d8cf78fde616da944cfe77db5e90ca3d80e7a4a79e0f93943d87f3247d) | Other address |
 | `0x52b1437d918ad239987f26614eb6f15697503932` | 137764472 | 2026-12-06T12:39:59.000Z | [BscScan receipt](https://bscscan.com/tx/0xdb0321161f73e895e48eb5064db481b4345273aa750fad67e5dc1fd0d1422683) | Other address |
 | `0x3cb6a38f11025ff599ce098429b227961616b214` | 137769379 | 2026-12-06T13:16:48.000Z | [BscScan receipt](https://bscscan.com/tx/0x16974fef9cc4116748e7b90f739ac34f93c1d8d50edc8e963ab18a029a0b6113) | Other address |
+| `0xba750bc91a0cb7425e8ec2bd9528961efcf8932a` | 137772546 | 2026-12-06T13:40:34.000Z | [BscScan receipt](https://bscscan.com/tx/0xc38504797b84c8163d3f436a17b0d15d71b5e58aed627ae02b95790b0a04ef9b) | Other address |
+| `0x95313f18f6eac976c41f6abb2e4d2ef901190a9a` | 137777551 | 2026-12-06T14:18:07.000Z | [BscScan receipt](https://bscscan.com/tx/0xd8ff798333c3a682889e5a24dc432ffa93c996a94ba60e1b3db6e143839816fd) | Other address |
 
 ## How to reproduce
 
@@ -32,3 +34,5 @@ The PublicNode query returned four candidates across the requested ranges. It om
 Follow-up scan: blocks 137756842–137761325 returned 1 activation event(s) and added 1 independently verified unique address(es). All ranges in this follow-up returned successfully.
 
 Follow-up scan: blocks 137761326–137770872 returned 2 activation events and added 2 independently verified unique addresses. All queried ranges returned successfully.
+
+Follow-up scan: blocks 137770873–137778240 returned 2 activation events and added 2 independently verified unique addresses. All queried ranges returned successfully.
