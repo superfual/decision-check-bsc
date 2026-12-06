@@ -82,6 +82,12 @@ button{background:#26392e;border-color:#769b83;color:#e5f1e7}
 #join>button:hover,#analyze>button:hover,#copyWatch:hover,#run:hover{background:#4b705a}
 @media(prefers-reduced-motion:no-preference){button,.tiles summary{transition:background-color .18s ease}}
 header .brand{font-size:2rem;line-height:1.1}
+
+body{background:radial-gradient(ellipse at 8% 0%,#183629 0%,transparent 49%),#101c18}
+.hero{position:relative;isolation:isolate;background:linear-gradient(110deg,#11291f,#153329 63%,#162e30);border-color:#75c9ad70;box-shadow:0 12px 38px #06171066}
+.hero::before{content:"";position:absolute;z-index:-1;inset:-12px 4% -14px;pointer-events:none;background:radial-gradient(ellipse at 10% 98%,#35e5b8 0%,transparent 52%),radial-gradient(ellipse at 95% 5%,#5298ef 0%,transparent 57%);opacity:.55;filter:blur(26px)}
+.hero::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,#11291f,#153329 63%,#162e30)}
+@media(max-width:760px){.hero::before{inset:-7px 7%;filter:blur(18px);opacity:.42}}
 </style>
 <main><header><label><select id="locale" aria-label="Language"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></label><a class="brand" href="/" aria-label="Decision Check BSC"><img src="/logo.png" width="84" height="84" alt=""><strong>Decision Check<small>BSC</small></strong></a><a href="https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code"><span data-i18n="contract">Contract BSC</span></a></header>
 <div class="hero"><h1><span data-i18n="title">Đọc thị trường trước khi quyết định giao dịch</span></h1><p class="muted"><span data-i18n="intro">So sánh bằng chứng Wyckoff và SMC trên Binance Spot hoặc DEX BSC.</span></p><p class="fee"><span data-i18n="fee">Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.</span></p></div>
