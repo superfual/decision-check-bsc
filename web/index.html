@@ -43,6 +43,27 @@ button,select,input,textarea{border-radius:5px;background:#0a1b31}
 @media(max-width:980px) and (min-width:761px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles summary,.tiles .demo-tile{min-height:64px}}
 @media(max-width:760px){.dashboard{grid-template-columns:minmax(0,1fr);gap:12px}.tiles summary,.tiles .demo-tile{padding:15px;min-height:66px}}
 @media(max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
+
+:root{color-scheme:light;--panel:#fbfaf6;--line:#cbd4c8;--a:#2e5145;--m:#56645a}
+body{background:#f3f2ec;color:#202e27;font-family:"Aptos","Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+header{border-color:var(--line)}
+h1,h2,.brand{letter-spacing:-.025em}
+.hero{background:linear-gradient(122deg,#fbfaf5 30%,#e4eadc);border:1px solid #cbd4c8;border-bottom:3px solid #81977e;box-shadow:0 12px 30px #253e2e12}
+section,.workspace>section:first-child,#marketPane #results>section{background:var(--panel);border-color:var(--line);box-shadow:0 8px 22px #253e2e0e}
+.workspace>section:first-child{border-top-color:#799479}
+.tiles section,.tiles section:nth-child(2),.tiles section:nth-child(3),.tiles .demo-tile{border-color:#bfcdbf;background:#e5ebdf;box-shadow:0 6px 16px #253e2e0e}
+.tiles section:nth-child(2){background:#d9e4d5}
+.tiles section:nth-child(3){background:#e0e9e0}
+.tiles .demo-tile{background:#edf0e7}
+.tiles summary{color:#263b31}
+.tiles summary:hover{background:#ffffff50}
+button,select,input,textarea{background:#fffefa;color:#202e27;border-color:#a6b8ab}
+button{color:#2e5145;border-color:#618075}
+button:hover:not(:disabled){background:#e7ede3}
+#join>button,#analyze>button,#copyWatch,#run{background:#2e5145;color:#fffefa;border-color:#2e5145;font-weight:700}
+#join>button:hover,#analyze>button:hover,#copyWatch:hover,#run:hover{background:#244337}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:2px solid #355c4d;outline-offset:3px}
+.err{color:#9e3028}
 </style>
 <main><header><label><select id="locale" aria-label="Language"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></label><a class="brand" href="/" aria-label="Decision Check BSC"><img src="/logo.png" width="42" height="42" alt=""><strong>Decision Check<small>BSC</small></strong></a><a href="https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code"><span data-i18n="contract">Contract BSC</span></a></header>
 <div class="hero"><h1><span data-i18n="title">Đọc thị trường trước khi quyết định giao dịch</span></h1><p class="muted"><span data-i18n="intro">So sánh bằng chứng Wyckoff và SMC trên Binance Spot hoặc DEX BSC.</span></p><p class="fee"><span data-i18n="fee">Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.</span></p></div>
