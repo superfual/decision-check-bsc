@@ -1,22 +1,27 @@
 # Agent ID Hackathon — BSC interaction evidence
 
-**Verified in this scan: 2 distinct Agent ID holder addresses (1 project wallet, 1 external tester).** The organizer determines official eligibility and counts. The team tracks external testers separately.
+**Verified lower bound: 6 distinct Agent ID holder addresses.** One is the project wallet. Five are other distinct addresses, including one previously identified external tester. Binance determines official eligibility and the final count.
 
-- **Network:** BNB Smart Chain (56)
-- **Project contract:** [Decision Check AgentIdActivation](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
-- **Submission window:** 18 Nov 2026 08:00 UTC to 9 Dec 2026 08:00 UTC. [Official Binance Wallet rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
-- **Eligibility threshold for the Agent Application Innovation Award:** a live product and at least 30 distinct Agent ID holder addresses interacting with the participating contracts during the submission window. Include the contract address above in the project submission.
+- **Chain:** BNB Smart Chain (56)
+- **Contract:** [Decision Check AgentIdActivation](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
+- **Scan window:** BSC blocks 137226889 (deployment) through 137756841 inclusive. The cutoff block timestamp was 2026-12-06T11:42:44.000Z.
+- **Submission window:** 18 Nov 2026 08:00 UTC through 9 Dec 2026 08:00 UTC. The Agent Application Innovation Award requires a live product and at least 30 interacting Agent ID addresses. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
-| Wallet address | BSC block | Time (UTC) | Activation transaction | Category |
+| Wallet address | Block | Time (UTC) | Successful activation | Category |
 | --- | ---: | --- | --- | --- |
-| `0x095ed8ede3da52a3645832f47e5af26c739d98c8` | 137227391 | 2026-12-03T17:15:22.000Z | [Successful receipt](https://bscscan.com/tx/0xc6df611126d8f726f6d0ff2bd9f967084bc21263758a4a72ad19506e61285d6d) | Project wallet |
-| `0x47bc39c4e6115bdd16774dcab54ba31df9a737cb` | 137416501 | 2026-12-04T17:09:11.000Z | [Successful receipt](https://bscscan.com/tx/0x429d018830b94417d7aebc3bed65191ab6b3eb2e079d732b7dd82b778319f3ca) | External tester |
+| `0x095ed8ede3da52a3645832f47e5af26c739d98c8` | 137227391 | 2026-12-03T17:15:22.000Z | [BscScan receipt](https://bscscan.com/tx/0xc6df611126d8f726f6d0ff2bd9f967084bc21263758a4a72ad19506e61285d6d) | Project wallet |
+| `0x47bc39c4e6115bdd16774dcab54ba31df9a737cb` | 137416501 | 2026-12-04T17:09:11.000Z | [BscScan receipt](https://bscscan.com/tx/0x429d018830b94417d7aebc3bed65191ab6b3eb2e079d732b7dd82b778319f3ca) | External tester |
+| `0xe45873bf16f1a0ac80bcd53a99ef2b7931f3b19b` | 137599771 | 2026-12-05T16:04:20.000Z | [BscScan receipt](https://bscscan.com/tx/0x62076aeefe9ec3c9f27d15140bba2530ab02a1b4681c62f08612369c11669665) | Other address |
+| `0x705d5c853778a9df395eb677dfd8e0d9f5447704` | 137737404 | 2026-12-06T09:16:54.000Z | [BscScan receipt](https://bscscan.com/tx/0xb8b9a0e4fca756e066433abcecdf57f2738257c2c638d0a7c52424bbcd2551fa) | Other address |
+| `0x45ad956eda50e1d8ea97ef800e9b58153766b94f` | 137740877 | 2026-12-06T09:42:57.000Z | [BscScan receipt](https://bscscan.com/tx/0x4c8cb163afacd153186a797f3889e2b989bd7b497d91014237ef43d5e1e3965e) | Other address |
+| `0x05122ac42d8cced0531656112c712acb9b417e70` | 137750948 | 2026-12-06T10:58:30.000Z | [BscScan receipt](https://bscscan.com/tx/0xe24fa80d2b36200271aed2e49d5097f3d8a9699496d11361bd8cc99fbc6b2d12) | Other address |
 
-## Verification method
+## How to reproduce
 
-1. Query BSC logs from project contract `0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D` using the event `Activated(address,uint256)` (topic `0xcffdf6de62e8d9ae544ba4c36565fe4bcef3c1a96f174abbe6c56e25e2b220ed`). This snapshot scanned blocks **137217920–137421828**.
-2. Check the receipt succeeded, belongs to the same block as the event, and targets the project contract. Check that the sender matches the indexed wallet in the event. The verified contract checks Agent ID ownership in the registry before it emits `Activated`.
-3. Use the block timestamp to filter to the official submission window and deduplicate by lowercase sender address. Repeated calls, browser relinks and repeated analysis do not add another distinct wallet. A website visit, demo report or wallet preview does not produce an activation event.
-4. Add verified rows from real user interactions and update the count. Keep only public on-chain evidence. Report off-chain usability separately.
+1. Query BSC `eth_getLogs` in bounded ranges using contract `0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D` and event `Activated(address,uint256)`, topic `0xcffdf6de62e8d9ae544ba4c36565fe4bcef3c1a96f174abbe6c56e25e2b220ed`. The indexed fields are the holder address and the Agent ID token ID.
+2. For each match, verify successful receipt status, the canonical block hash, contract destination, and that the sender equals the indexed holder. Verify the block timestamp is inside the submission period. The contract checks registry ownership before emitting the event.
+3. Deduplicate by lowercase wallet address. Repeat calls, browser relinks, demo use, and web analyses do not add another activation wallet. This count does not identify wallet software or distinct people.
 
-Next collection pass: extend the block range and reconcile it with the full lifetime of the contract before submission.
+## Coverage
+
+The PublicNode query returned four candidates across the requested ranges. It omitted known older activations, so a second scan with thirdweb was attempted. Thirdweb rate-limited 493 of 530 ranges after retries. The prior evidence and both scans were merged, and all six receipts and canonical block hashes were independently verified through the BNB Chain RPC. This is a verifiable minimum, and older or unindexed interactions may be missing.
