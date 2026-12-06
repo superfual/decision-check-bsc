@@ -23,22 +23,21 @@ button:hover:not(:disabled){background:#385647}
 .err{color:#ffe0dc}
 input::placeholder,textarea::placeholder{color:#e5efe7;opacity:1}
 
-body{background:radial-gradient(ellipse at 88% 0%,#537b64 0%,transparent 54%),#2d4a3c}
-.hero{background:radial-gradient(ellipse at 90% 0%,#71967b70,transparent 62%),linear-gradient(120deg,#2c5243,#496f5a);border:1px solid #a7c3ac66;border-bottom-color:#acd0ac88;box-shadow:0 18px 45px #132d2450}
-section,.workspace>section:first-child,#marketPane #results>section{background:linear-gradient(146deg,#456b57,#345445);border-color:#abc7ae44;box-shadow:0 10px 26px #142f253b}
-.workspace>section:first-child{border-top-color:#afd3b17d}
-.tiles section,.tiles section:nth-child(2),.tiles section:nth-child(3),.tiles .demo-tile{background:linear-gradient(145deg,#507761,#385a49);border-color:#abc7ae55;box-shadow:inset 0 1px #edf9ef22,0 9px 22px #132e254a}
-.tiles section:nth-child(2){background:linear-gradient(145deg,#567962,#3d5d4e)}
-.tiles section:nth-child(3){background:linear-gradient(145deg,#466e5c,#315447)}
-.tiles .demo-tile{background:linear-gradient(145deg,#446654,#304d41)}
-input,select,textarea{background:#29483bd9;border-color:#b2ceba70}
-button{background:#355847;border-color:#b2ceba88}
-#join>button,#analyze>button,#copyWatch,#run{background:linear-gradient(140deg,#3e6b54,#27513e);border-color:#b7dbbb99;box-shadow:0 5px 15px #142f2555}
-#join>button:hover,#analyze>button:hover,#copyWatch:hover,#run:hover{background:linear-gradient(140deg,#466f59,#2c5844)}
-button,.tiles summary{transition:background-color .18s ease,box-shadow .18s ease}
-.tiles summary:hover{background-color:#e1fae513}
-button:hover:not(:disabled){box-shadow:0 6px 18px #142f255f}
-@media(prefers-reduced-motion:reduce){button,.tiles summary{transition:none}}
+
+:root{--panel:#222e29;--line:#41554a;--a:#b9e1c2;--m:#c0cbc3}
+body{background:#182620;color:#f7faf7}
+.hero{background:linear-gradient(108deg,#21362c 10%,#304d3d 75%,#385946);border:1px solid #526f5e;box-shadow:0 10px 32px #09140f36}
+section,.workspace>section:first-child,#marketPane #results>section{background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.tiles section,.tiles section:nth-child(2),.tiles section:nth-child(3),.tiles .demo-tile{background:#27382f;border-color:var(--line);box-shadow:none}
+.tiles section:nth-child(2){background:#2b3b32}
+.tiles section:nth-child(3){background:#2b4135}
+.tiles .demo-tile{background:#24352c}
+input,select,textarea{background:#192821;border-color:#546c5d}
+button{background:#26392e;border-color:#769b83;color:#e5f1e7}
+#join>button,#analyze>button,#copyWatch,#run{background:#40604e;color:#fff;border-color:#90b59a}
+.tiles summary:hover,button:hover:not(:disabled){background:#344b3e}
+#join>button:hover,#analyze>button:hover,#copyWatch:hover,#run:hover{background:#4b705a}
+@media(prefers-reduced-motion:no-preference){button,.tiles summary{transition:background-color .18s ease}}
 </style></head><body><main><header><a href="/" style="display:inline-flex;align-items:center;gap:8px"><img src="/logo.png" width="38" height="38" alt=""><span id="back">Về dApp</span></a><select id="language" aria-label="Language" style="width:auto"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh-Hans">简体中文</option></select></header><h1 id="title">Demo Wyckoff và SMC</h1><p id="note" class="muted">Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.</p><label><span id="marketLabel">Thị trường</span><select id="market"><option value="spot">Binance Spot · BNBUSDT</option><option value="dex" selected>BSC DEX · CAKE</option></select></label><form id="trial"><label><span id="questionLabel"></span><textarea id="question" rows="2" maxlength="280"></textarea></label><button id="run"></button></form><p id="status" role="status"></p><div id="result" hidden><section><h2 id="snapshotTitle"></h2><p id="snapshot" class="muted"></p><p id="verdict"></p></section><section><h2 id="contextTitle">H4 · Bối cảnh</h2><p id="context"></p></section><section><h2>Wyckoff · H1</h2><p id="wyckoff"></p><h2>SMC · H1</h2><p id="smc"></p></section><section><h2 id="watchTitle">Điều kiện theo dõi</h2><p id="watch"></p><button id="copyReview"></button><p id="copyStatus" role="status"></p><textarea id="manualCopy" hidden readonly aria-label="Review"></textarea></section></div></main><script>
 const copy={
 vi:{labels:['Về dApp','Demo Wyckoff và SMC','Kịch bản minh họa dùng dữ liệu giả lập. Không cần kết nối ví.','Thị trường','H4 · Bối cảnh','Điều kiện theo dõi'],
