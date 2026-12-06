@@ -46,14 +46,28 @@ export async function searchBscTokens(query){
 let spotCatalog;
 let catalogRequest;
 
+const spotExchangeInfoUrl='https://data-api.binance.vision/api/v3/exchangeInfo';
+const isActiveSpotPair=row=>row.status==='TRADING'&&row.isSpotTradingAllowed===true;
+
+async function getExactSpotPair(symbol){
+    const url=new URL(spotExchangeInfoUrl);
+    url.searchParams.set('symbol',symbol);
+    const response=await fetch(url,{signal:AbortSignal.timeout(8000)});
+    if(!response.ok&&response.status!==400)throw new Error('Binance Spot lookup failed');
+    const data=await response.json();
+    if(response.status===400&&[-1121,-1100].includes(data.code))return;
+    if(!response.ok||!Array.isArray(data.symbols))throw new Error('Invalid Binance Spot response');
+    return data.symbols.find(row=>row.symbol===symbol&&isActiveSpotPair(row));
+}
+
 async function getSpotCatalog(){
     if(spotCatalog?.expiresAt>Date.now())return spotCatalog.symbols;
-    catalogRequest??=fetch('https://data-api.binance.vision/api/v3/exchangeInfo',{signal:AbortSignal.timeout(8000)})
+    catalogRequest??=fetch(spotExchangeInfoUrl,{signal:AbortSignal.timeout(8000)})
         .then(async response=>{
             if(!response.ok)throw new Error();
             const {symbols}=await response.json();
             if(!Array.isArray(symbols))throw new Error();
-            const active=symbols.filter(row=>row.status==='TRADING'&&row.isSpotTradingAllowed===true);
+            const active=symbols.filter(isActiveSpotPair);
             spotCatalog={symbols:active,expiresAt:Date.now()+300000};
             return active;
         }).finally(()=>{catalogRequest=undefined;});
@@ -65,9 +79,9 @@ export async function findSpotPairs(query){
     const term=query.trim().toUpperCase().replace(/[/_-]/g,'');
     if(!/^[\p{L}\p{N}]{1,32}$/u.test(term))throw new AccessError('INVALID_CEX_SYMBOL',400);
     try{
-        const symbols=await getSpotCatalog();
-        const exact=symbols.find(row=>row.symbol===term);
+        const exact=await getExactSpotPair(term);
         if(exact)return {exact:term,baseAsset:exact.baseAsset,quoteAsset:exact.quoteAsset,pairs:[]};
+        const symbols=await getSpotCatalog();
         const pairs=symbols.filter(row=>row.baseAsset===term||row.symbol.startsWith(term))
             .sort((a,b)=>Number(b.baseAsset===term)-Number(a.baseAsset===term)||
                 Number(b.quoteAsset==='USDT')-Number(a.quoteAsset==='USDT')||a.symbol.localeCompare(b.symbol))
