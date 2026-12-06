@@ -25,5 +25,16 @@ test('a ticker without an exact match loads pair suggestions',async t=>{
 test('a Binance outage is reported without requesting the catalog',async t=>{
     const calls=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:503}));
     await assert.rejects(findSpotPairs('BNBUSDT'),/SPOT_LOOKUP_UNAVAILABLE/);
-    assert.equal(calls.mock.callCount(),1);
+    assert.equal(calls.mock.callCount(),3);
+});
+
+test('an unavailable host falls back without requesting the catalog',async t=>{
+    const calls=t.mock.method(globalThis,'fetch',async url=>{
+        assert.equal(url.searchParams.get('symbol'),'BNBUSDT');
+        if(url.hostname==='data-api.binance.vision')return new Response(null,{status:503});
+        assert.equal(url.hostname,'api.binance.com');
+        return Response.json({symbols:[bnb]});
+    });
+    assert.equal((await findSpotPairs('BNBUSDT')).exact,'BNBUSDT');
+    assert.equal(calls.mock.callCount(),2);
 });

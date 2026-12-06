@@ -46,31 +46,34 @@ export async function searchBscTokens(query){
 let spotCatalog;
 let catalogRequest;
 
-const spotExchangeInfoUrl='https://data-api.binance.vision/api/v3/exchangeInfo';
+const spotExchangeInfoHosts=['https://data-api.binance.vision','https://api.binance.com','https://api-gcp.binance.com'];
 const isActiveSpotPair=row=>row.status==='TRADING'&&row.isSpotTradingAllowed===true;
 
-async function getExactSpotPair(symbol){
-    const url=new URL(spotExchangeInfoUrl);
-    url.searchParams.set('symbol',symbol);
-    const response=await fetch(url,{signal:AbortSignal.timeout(8000)});
-    if(!response.ok&&response.status!==400)throw new Error('Binance Spot lookup failed');
-    const data=await response.json();
-    if(response.status===400&&[-1121,-1100].includes(data.code))return;
-    if(!response.ok||!Array.isArray(data.symbols))throw new Error('Invalid Binance Spot response');
-    return data.symbols.find(row=>row.symbol===symbol&&isActiveSpotPair(row));
+async function requestSpotSymbols(symbol){
+    for(const host of spotExchangeInfoHosts){
+        const url=new URL('/api/v3/exchangeInfo',host);
+        if(symbol)url.searchParams.set('symbol',symbol);
+        else url.searchParams.set('permissions','SPOT');
+        try{
+            const response=await fetch(url,{signal:AbortSignal.timeout(3500)});
+            if(!response.ok&&response.status!==400)throw new Error('HTTP '+response.status);
+            const data=await response.json();
+            if(symbol&&response.status===400&&[-1121,-1100].includes(data.code))return [];
+            if(!response.ok||!Array.isArray(data.symbols))throw new Error('Invalid exchangeInfo response');
+            return data.symbols.filter(isActiveSpotPair);
+        }catch(err){
+            console.warn('Binance Spot exchangeInfo',url.hostname,err.cause?.code??err.message);
+        }
+    }
+    throw new AccessError('SPOT_LOOKUP_UNAVAILABLE',503);
 }
 
 async function getSpotCatalog(){
     if(spotCatalog?.expiresAt>Date.now())return spotCatalog.symbols;
-    catalogRequest??=fetch(spotExchangeInfoUrl,{signal:AbortSignal.timeout(8000)})
-        .then(async response=>{
-            if(!response.ok)throw new Error();
-            const {symbols}=await response.json();
-            if(!Array.isArray(symbols))throw new Error();
-            const active=symbols.filter(isActiveSpotPair);
-            spotCatalog={symbols:active,expiresAt:Date.now()+300000};
-            return active;
-        }).finally(()=>{catalogRequest=undefined;});
+    catalogRequest??=requestSpotSymbols().then(symbols=>{
+        spotCatalog={symbols,expiresAt:Date.now()+300000};
+        return symbols;
+    }).finally(()=>{catalogRequest=undefined;});
     return catalogRequest;
 }
 
@@ -79,7 +82,7 @@ export async function findSpotPairs(query){
     const term=query.trim().toUpperCase().replace(/[/_-]/g,'');
     if(!/^[\p{L}\p{N}]{1,32}$/u.test(term))throw new AccessError('INVALID_CEX_SYMBOL',400);
     try{
-        const exact=await getExactSpotPair(term);
+        const exact=(await requestSpotSymbols(term)).find(row=>row.symbol===term);
         if(exact)return {exact:term,baseAsset:exact.baseAsset,quoteAsset:exact.quoteAsset,pairs:[]};
         const symbols=await getSpotCatalog();
         const pairs=symbols.filter(row=>row.baseAsset===term||row.symbol.startsWith(term))
