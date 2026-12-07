@@ -413,6 +413,43 @@ Object.assign(messages,agentMessages);
 $('mcpAddress').textContent=location.origin+'/mcp';
 let locale=localStorage.getItem('decision-check-language') ?? 'vi';
 if(!languages.includes(locale))locale='vi';
+Object.assign(messages,{
+    "testerTitle": [
+        "Báo cáo từ lượt thử trên điện thoại",
+        "Report from a mobile test",
+        "手机端实测报告"
+    ],
+    "testerContext": [
+        "Ngày 08/12/2026, lúc 00:15 theo giờ hiển thị trong ảnh, người thử đã xác minh Agent ID và chạy phân tích BNBUSDT trên Binance Spot.",
+        "On 8 Dec 2026 at 00:15 (as displayed in the screenshot), a tester verified their Agent ID and ran a Binance Spot analysis for BNBUSDT.",
+        "2026 年 12 月 8 日 00:15（截图显示时间），测试者验证了 Agent ID，并分析了币安现货 BNBUSDT。"
+    ],
+    "testerQuestion": [
+        "Câu hỏi: Trước khi mua, tín hiệu nào đang ủng hộ và điều kiện nào còn thiếu?",
+        "Question: Before buying, which signals support the case and what confirmation is missing?",
+        "问题：买入前，有哪些信号支持这一判断，还缺少哪些确认条件？"
+    ],
+    "testerVerdict": [
+        "Kết quả: Chưa đủ bằng chứng xác nhận cấu trúc tăng hay giảm. Khung 1 ngày nghiêng giảm. Wyckoff chưa thấy hướng rõ ràng, còn SMC nghiêng giảm nhưng chưa xác nhận cấu trúc.",
+        "Result: There was insufficient evidence to confirm bullish or bearish structure. The daily timeframe leaned bearish. Wyckoff found no clear direction, while SMC leaned bearish without confirming structure.",
+        "结果：证据不足以确认上涨或下跌结构。日线偏空，Wyckoff 尚无明确方向，SMC 偏空但结构尚未确认。"
+    ],
+    "testerPrices": [
+        "Nến 1h đóng tại 449,30 USDT. Đáy và đỉnh cấu trúc SMC 1h lần lượt là 444,29 và 468,80 USDT.",
+        "The 1h candle closed at 449.30 USDT. The 1h SMC structure low and high were 444.29 and 468.80 USDT, respectively.",
+        "1 小时 K 线收于 449.30 USDT。SMC 1 小时结构低点和高点分别为 444.29 和 468.80 USDT。"
+    ],
+    "testerWatch": [
+        "Cần theo dõi thêm vùng giá đi ngang theo Wyckoff và xem nến có đóng vượt qua cực trị của cú quét theo SMC hay không.",
+        "Watch for a clearer Wyckoff trading range and whether a candle closes beyond the SMC sweep extreme.",
+        "继续观察 Wyckoff 盘整区间是否明确，以及 K 线是否收在 SMC 扫荡极值之外。"
+    ],
+    "testerHandoff": [
+        "Báo cáo có nút sao chép nhận xét để chuyển sang AI Agent. Các mức giá trên thuộc lượt thử này.",
+        "The report offers a copy button to take the findings into an AI agent. The prices above are from this test.",
+        "报告提供复制按钮，可将结果交给 AI 智能体。上述价格来自本次测试。"
+    ]
+});
 const t=key=>messages[key]?.[languages.indexOf(locale)];
 const say=(element,key)=>{element.dataset.message=key;element.textContent=t(key)??'';};
 let latestReport;
