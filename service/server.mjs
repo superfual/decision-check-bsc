@@ -30,6 +30,8 @@ async function readBody(req) {
 }
 
 const staticFiles={
+    '/demo-report-result.png':['../demo/report-result.png','image/png'],
+    '/demo-report-handoff.png':['../demo/report-handoff.png','image/png'],
     '/':['../web/index.html','text/html'],
     '/logo.png':['../web/logo.png','image/png'],
     '/app.mjs':['../web/app.mjs','text/javascript'],
