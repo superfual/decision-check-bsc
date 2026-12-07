@@ -42,7 +42,11 @@ export function createApi({access,receipts,analyze,audience,activationCount}) {
     async function review(input){
         const spot=input.market==='CEX';
         if(spot&&spotReviews.has(input.symbol))return spotReviews.get(input.symbol);
-        if(spot)requireSpotAvailability();
+        if(spot){
+            input={market:input.market,symbol:input.symbol};
+            try{requireSpotAvailability();}
+            catch{input={...input,_spotArchive:true};}
+        }
         if(runningReviews>=4)throw new AccessError('REVIEW_BUSY',503);
         runningReviews++;
         const request=Promise.resolve().then(()=>analyze(input));
@@ -154,7 +158,13 @@ async function runMarketReview(input) {
                     if(!error) return resolve(result);
                     if(input.market==='CEX'&&result.error==='SPOT_RATE_LIMITED'){
                         deferSpotRequests(result.retry_after);
-                        return reject(new AccessError('SPOT_RATE_LIMITED',503));
+                        return resolve(runMarketReview({...input,_spotArchive:true}));
+                    }
+                    if(input.market==='CEX'&&!input._spotArchive&&/^SOURCE_(?:HTTP_(?:403|451|5[0-9]{2})|UNAVAILABLE_OR_INVALID)$/.test(result.error)){
+                        return resolve(runMarketReview({...input,_spotArchive:true}));
+                    }
+                    if(input._spotArchive===true&&String(result.error).startsWith('SPOT_ARCHIVE_')){
+                        return reject(new AccessError('SPOT_ARCHIVE_UNAVAILABLE',503));
                     }
                     if(error.code===2 && result.error) {
                         return reject(new AccessError('REVIEW_INPUT_OR_DATA_REJECTED',422));
@@ -182,7 +192,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         return json.result;
     }
     if(await rpc('eth_chainId',[])!=='0x38')throw new Error('RPC is not BSC mainnet');
-    void import('./spot-source-probe.mjs').then(({probeBinanceSpot})=>probeBinanceSpot()).catch(err=>console.warn('Spot probe:',err.message));
     const access=createBrowserAccess({audience,rpc,allowRelink:true,relinkWallet:'0x095ed8ede3da52a3645832F47e5af26c739D98c8',hasAccess:async(wallet,tokenId)=>{
         const data=iface.encodeFunctionData('hasAccess',[wallet,tokenId]);
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);

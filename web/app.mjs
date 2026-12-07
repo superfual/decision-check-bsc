@@ -159,6 +159,8 @@ const messages = {
     spotEmpty:['Không tìm thấy cặp Spot đang giao dịch. Hãy thử mã khác.','No active Spot pair found. Try a different symbol.','未找到正在交易的现货交易对，请尝试其他代码。'],
     spotSelected:['Đã chọn cặp. Bấm Phân tích để tiếp tục.','Pair selected. Select Analyze to continue.','已选择交易对。点击分析继续。'],
     INVALID_CEX_SYMBOL:['Nhập mã coin hoặc mã cặp Spot, ví dụ BNB hoặc BNBUSDT.','Enter a coin or Spot symbol, such as BNB or BNBUSDT.','请输入币种或现货交易对，例如 BNB 或 BNBUSDT。'],
+    spotArchive:['Dữ liệu Binance lưu trữ · đến hết ngày UTC trước mốc hiển thị','Binance archived data · through the UTC day before the displayed cutoff','币安历史归档数据 · 截至所示时间之前的 UTC 日结束'],
+    SPOT_ARCHIVE_UNAVAILABLE:['Chưa có đủ nến lưu trữ Binance cho cặp này.','Binance archives do not have enough candles for this pair.','币安归档数据中该交易对的已收盘 K 线不足。'],
     SPOT_RATE_LIMITED:['Binance Spot đang tạm giới hạn truy cập. Vui lòng thử lại sau.','Binance Spot is temporarily rate limiting access. Please try again later.','币安现货数据暂时限制访问，请稍后重试。'],
     SPOT_LOOKUP_UNAVAILABLE:['Tạm thời không tra được danh sách cặp Spot. Hãy thử lại sau.','Spot pair lookup is temporarily unavailable. Try again shortly.','暂时无法查询现货交易对，请稍后重试。'],
     bottomChip:['Đáy gần nhất','Latest observed low','最近已观察低点'],
@@ -695,7 +697,15 @@ form('analyze','marketStatus',async()=>{
     let symbol,quoteAsset;
     if(market==='CEX'){
         const input=$('symbol').value.trim();
-        const found=await post('/spot/lookup',{query:input},bearer);
+        let found;
+        try{found=await post('/spot/lookup',{query:input},bearer);}
+        catch(error){
+            if(!['SPOT_RATE_LIMITED','SPOT_LOOKUP_UNAVAILABLE'].includes(error.message))throw error;
+            const pair=input.toUpperCase().match(/^([A-Z0-9]{2,20})[\/_-]([A-Z0-9]{2,10})$/)||
+                input.toUpperCase().match(/^([A-Z0-9]{2,24})(USDT)$/);
+            if(!pair)throw error;
+            found={exact:pair[1]+pair[2],baseAsset:pair[1],quoteAsset:pair[2]};
+        }
         if($('market').value!=='CEX'||$('symbol').value.trim()!==input)return '';
         if(!found.exact){
             spotMatches=found.pairs;renderSpotMatches();
@@ -729,7 +739,8 @@ function renderReview(report){
     const verdict=insufficient?'missing':w&&w===s&&!dexPending?'agree':w!==s?'split':'neither';
     $('verdict').textContent=t(verdict).replace('{side}',sideLabel(w));
     const cutoff=new Date(snapshot.cutoff_ms);
-    $('meta').textContent=[snapshot.symbol,snapshot.venue,
+    const archived=snapshot.source?.startsWith('https://data.binance.vision/data/spot/');
+    $('meta').textContent=[snapshot.symbol,snapshot.venue,archived?t('spotArchive'):null,
         Number.isFinite(cutoff.getTime())?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(cutoff):null].filter(Boolean).join(' · ');
     const ctx=wyckoff.context??smc.context;
     const tf=wyckoff.context_timeframe??smc.context_timeframe;
@@ -781,6 +792,7 @@ function renderPriceEvidence({snapshot,wyckoff,smc}){
         rows.push(line('priceBreak',{tf,close:price(broken.break_price),level:price(broken.broken_swing_price),side:t(direction==='BULLISH'?'up':'down')}));
     }
     if(!rows.length)rows.push(t('priceMissing'));
+    if(snapshot.source?.startsWith('https://data.binance.vision/data/spot/'))rows.push(t('spotArchive'));
     if(snapshot.source)rows.push(t('priceSource')+' · '+snapshot.source);
     $('priceEvidence').replaceChildren(...rows.map(text=>{
         const item=document.createElement('li');

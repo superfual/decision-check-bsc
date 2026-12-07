@@ -5,6 +5,8 @@ import math
 import re
 from .market import DataError, SOURCES, canonical, digest, read_json
 
+from .spot_archive import ARCHIVE, archive_profile
+
 PROFILES = {
     'CYCLE': {'counts': {'1M': 60, '1w': 120, '1d': 300}, 'context': '1M', 'wyckoff': '1w', 'smc': '1d'},
     'SWING': {'counts': {'1d': 120, '4h': 240, '1h': 300}, 'context': '1d', 'wyckoff': '4h', 'smc': '1h'},
@@ -77,7 +79,7 @@ def validate_profile_snapshot(s):
         if s['profile'] not in PROFILES or type(s['cutoff_ms']) is not int or s['cutoff_ms'] <= 0:
             raise DataError('INVALID_PROFILE_OR_CUTOFF')
         base,prefix = SOURCES[s['market']]
-        if s['source'] != base + prefix + '/klines' or s['kind'] not in ('OBSERVED','SYNTHETIC_TEST'):
+        if s['source'] not in ({base + prefix + '/klines', ARCHIVE} if s['market']=='SPOT' else {base + prefix + '/klines'}) or s['kind'] not in ('OBSERVED','SYNTHETIC_TEST'):
             raise DataError('INVALID_PROVENANCE')
         counts = PROFILES[s['profile']]['counts']
         if set(s['bars']) != set(counts):
@@ -105,3 +107,10 @@ def collect_profile(symbol, market='SPOT', profile='SWING', request=read_json):
     return validate_profile_snapshot({'schema':'decision-check.profile-snapshot.v1','venue':'BINANCE',
         'symbol':symbol,'market':market,'profile':profile,'kind':'OBSERVED','cutoff_ms':cutoff,
         'source':base+prefix+'/klines','bars':bars})
+
+def collect_spot_archive(symbol):
+    profile = 'SWING'
+    cutoff, bars = archive_profile(symbol, PROFILES[profile]['counts'])
+    return validate_profile_snapshot({'schema': 'decision-check.profile-snapshot.v1', 'venue': 'BINANCE',
+        'symbol': symbol, 'market': 'SPOT', 'profile': profile, 'kind': 'OBSERVED',
+        'cutoff_ms': cutoff, 'source': ARCHIVE, 'bars': bars})
