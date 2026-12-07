@@ -1,10 +1,10 @@
 # Agent ID Hackathon — BSC interaction evidence
 
-**Verified lower bound: 13 distinct Agent ID holder addresses.** One is the project wallet. 12 are other distinct addresses, including one previously identified external tester. Binance determines official eligibility and the final count.
+**Verified lower bound: 19 distinct Agent ID holder addresses.** One is the project wallet. 18 are other distinct addresses, including one previously identified external tester. Binance determines official eligibility and the final count.
 
 - **Chain:** BNB Smart Chain (56)
 - **Contract:** [Decision Check AgentIdActivation](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
-- **Scan window:** BSC blocks 137226889 (deployment) through 137812154 inclusive. The cutoff block timestamp was 2026-12-06T18:37:50.000Z.
+- **Scan window:** BSC blocks 137226889 (deployment) through 137992895 inclusive. The cutoff block timestamp was 2026-12-07T17:13:56.000Z.
 - **Submission window:** 18 Nov 2026 08:00 UTC through 9 Dec 2026 08:00 UTC. The Agent Application Innovation Award requires a live product and at least 30 interacting Agent ID addresses. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
 | Wallet address | Block | Time (UTC) | Successful activation | Category |
@@ -22,6 +22,12 @@
 | `0x95313f18f6eac976c41f6abb2e4d2ef901190a9a` | 137777551 | 2026-12-06T14:18:07.000Z | [BscScan receipt](https://bscscan.com/tx/0xd8ff798333c3a682889e5a24dc432ffa93c996a94ba60e1b3db6e143839816fd) | Other address |
 | `0xbd70b226cccb234819fc6539a52c602fdac40239` | 137798169 | 2026-12-06T16:52:51.000Z | [BscScan receipt](https://bscscan.com/tx/0x599a12a40dc95624977ceb4eb501f715b3f9b2e029cf68099a4679cabc8b96e9) | Other address |
 | `0xef3ea6d15b49c9be9290f252ee8b5ee3156f96dc` | 137809760 | 2026-12-06T18:19:51.000Z | [BscScan receipt](https://bscscan.com/tx/0x62de460f4fc9897259df18c9e1f4efab026e1030a493829a7e57bb6a7abd41ec) | Other address |
+| `0x99f4d12717f6b70dd59c67b9c325c3f5963e1f74` | 137903339 | 2026-12-07T06:01:54.000Z | [BscScan receipt](https://bscscan.com/tx/0x81be11277f44c99af59490449169f9c40e4df2e2d607a4786f377216dce0b87b) | Other address |
+| `0x6729f2bcbe6672f9d1d5b000b88f61160d0a8c92` | 137906042 | 2026-12-07T06:22:11.000Z | [BscScan receipt](https://bscscan.com/tx/0xa76149a5c0af870355f2a07d364b9a1251950f2fa6be1e78a47cd9182ecd9b32) | Other address |
+| `0xe6b1876baadbaefb9f39eb89109b5402491e2fd7` | 137917675 | 2026-12-07T07:49:29.000Z | [BscScan receipt](https://bscscan.com/tx/0x23efd07fe0ac5734721f313c134eac0b321660a017137bd9da85f6c1d852fe17) | Other address |
+| `0xf67f98d2997f76ff0644123d35e6622b69a308c2` | 137930691 | 2026-12-07T09:27:10.000Z | [BscScan receipt](https://bscscan.com/tx/0x1acaa5fbcddc923f882782d0d745ac93dee507e7540724c90ed2a5011e1a9307) | Other address |
+| `0x164606a7fcaddb5ecb460dda1c1e6ad29dd46771` | 137954502 | 2026-12-07T12:25:48.000Z | [BscScan receipt](https://bscscan.com/tx/0x8f9deec043efe537e8b79318f7fa61306e933f5411856a2fc00f6415e7e4802a) | Other address |
+| `0x0ac1c9e032b9c3cffcfdbeb22b6e5a1dfab14617` | 137963741 | 2026-12-07T13:35:09.000Z | [BscScan receipt](https://bscscan.com/tx/0x560f14dbde727891cad7d64f410fe3a117072a8c8addc9ef79d51f2604d00c4e) | Other address |
 
 ## How to reproduce
 
@@ -44,3 +50,5 @@ Follow-up scan: blocks 137778241–137800990 returned 1 activation event(s) and 
 Follow-up reconciliation: PublicNode and thirdweb both returned no Activated events in blocks 137800600–137801396 (including overlap with the preceding scan). The verified lower bound remains 12.
 
 Follow-up scan: blocks 137801397–137812154 returned 1 activation event(s) and added 1 independently verified unique address(es). All queried ranges returned successfully.
+
+Follow-up scan: blocks 137812155–137992895 returned 6 activation events and added 6 unique addresses after checking successful receipts and canonical block hashes.

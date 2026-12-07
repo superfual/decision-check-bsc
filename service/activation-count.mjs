@@ -1,6 +1,6 @@
 import {ACTIVATION} from './access.mjs';
 
-// Verified through block 137812154 in docs/HACKATHON-WALLET-EVIDENCE.md.
+// Verified through block 137992895 in docs/HACKATHON-WALLET-EVIDENCE.md.
 const verifiedWallets=[
     "0x095ed8ede3da52a3645832f47e5af26c739d98c8",
     "0x47bc39c4e6115bdd16774dcab54ba31df9a737cb",
@@ -14,14 +14,20 @@ const verifiedWallets=[
     "0xba750bc91a0cb7425e8ec2bd9528961efcf8932a",
     "0x95313f18f6eac976c41f6abb2e4d2ef901190a9a",
     "0xbd70b226cccb234819fc6539a52c602fdac40239",
-    "0xef3ea6d15b49c9be9290f252ee8b5ee3156f96dc"
+    "0xef3ea6d15b49c9be9290f252ee8b5ee3156f96dc",
+    "0x99f4d12717f6b70dd59c67b9c325c3f5963e1f74",
+    "0x6729f2bcbe6672f9d1d5b000b88f61160d0a8c92",
+    "0xe6b1876baadbaefb9f39eb89109b5402491e2fd7",
+    "0xf67f98d2997f76ff0644123d35e6622b69a308c2",
+    "0x164606a7fcaddb5ecb460dda1c1e6ad29dd46771",
+    "0x0ac1c9e032b9c3cffcfdbeb22b6e5a1dfab14617"
 ];
 const topic='0xcffdf6de62e8d9ae544ba4c36565fe4bcef3c1a96f174abbe6c56e25e2b220ed';
 const hex=block=>'0x'+block.toString(16);
 
 export function createActivationCount(rpc){
     const wallets=new Set(verifiedWallets);
-    let cursor=137812154;
+    let cursor=137992895;
     let nextRefresh=0;
     let refresh;
     async function update(){
