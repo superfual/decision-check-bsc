@@ -182,6 +182,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         return json.result;
     }
     if(await rpc('eth_chainId',[])!=='0x38')throw new Error('RPC is not BSC mainnet');
+    void import('./spot-source-probe.mjs').then(({probeBinanceSpot})=>probeBinanceSpot()).catch(err=>console.warn('Spot probe:',err.message));
     const access=createBrowserAccess({audience,rpc,allowRelink:true,relinkWallet:'0x095ed8ede3da52a3645832F47e5af26c739D98c8',hasAccess:async(wallet,tokenId)=>{
         const data=iface.encodeFunctionData('hasAccess',[wallet,tokenId]);
         const code=await rpc('eth_call',[{to:ACTIVATION,data},'latest']);
