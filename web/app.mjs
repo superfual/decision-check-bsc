@@ -252,6 +252,7 @@ const messages = {
     "Free to use. One-time activation incurs a BSC network fee.",
     "免费使用。首次激活需支付 BSC 网络费。"
   ],
+  "riskWarning": ["Cảnh báo rủi ro: Giá tài sản số biến động mạnh và bạn có thể thua lỗ. Decision Check chỉ cung cấp phân tích để tham khảo, không phải lời khuyên đầu tư. Ứng dụng không đặt lệnh thay bạn.","Risk warning: Crypto prices are volatile, and you may lose money. Decision Check provides market analysis for informational purposes only, not investment advice. It does not place trades for you.","风险提示：加密资产价格波动较大，您可能蒙受损失。Decision Check 提供的市场分析仅供参考，不构成投资建议。本应用不会代您下单。"],
   "link": [
     "Liên kết Agent ID",
     "Link Agent ID",
