@@ -1,28 +1,31 @@
-# Decision Check BSC | Agent ID Hackathon
+# Decision Check BSC | Agent ID Hackathon submission
 
-**Verify the Rules Behind Every Decision.**
+## Project details
 
-Decision Check helps users and their agents examine a market setup before deciding whether to trade. The web dApp gates live analysis using on-chain Agent ID ownership and activation on BNB Smart Chain.
+| Field | Submission |
+| --- | --- |
+| Project | Decision Check BSC |
+| Network | BNB Smart Chain (chain ID 56) |
+| Live dApp | https://decision-check-bsc.onrender.com/ |
+| Public demo | https://decision-check-bsc.onrender.com/demo |
+| Source code | https://github.com/superfual/decision-check-bsc |
+| Verified activation contract | [0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code) |
+| Interaction evidence | [30 distinct Agent ID holder addresses](https://github.com/superfual/decision-check-bsc/blob/06be7f17449c5a3dde47212a897d20614c4dd76b/docs/HACKATHON-WALLET-EVIDENCE.md) |
 
-**Miễn phí sử dụng. Kích hoạt một lần có phí mạng BSC.**
+## Project description
 
-## What a user gets
+Decision Check BSC helps users and their AI agents test a market assumption before deciding whether to trade. Its read-only reports compare Wyckoff and Smart Money Concepts (SMC) evidence on Binance Spot and BSC DEX markets, showing observed prices, structure levels, data sources, and the conditions that still need confirmation. Users can paste the report into their AI agent or Binance AI Pro for a second assessment.
 
-- **Binance Spot CEX** uses closed candles for Binance Spot trading pairs with sufficient candle history, including non-USDT quote assets.
-- **BSC DEX** accepts a token contract address. The default Binance Wallet price series has unspecified pool composition. A separately configured data provider supports explicit pools. The engine reports coverage problems and treats unavailable historical liquidity or retest evidence as unconfirmed.
-- **Wyckoff and SMC** show market structure, evidence and gaps. The review uses H4 for context and H1 for timing.
-- The dApp reads market and activation data. The user controls wallet authorization and trading.
+## How Agent ID is used
 
-## Agent ID utility
+Agent ID controls access to live analysis. The holder previews and confirms a one-time BSC activation using their Agentic Wallet. The activation contract verifies Agent ID ownership and records activation. The browser proves control of its linked key to open an analysis session. The activation sends zero BNB to the contract and incurs a network fee. The dApp performs read-only market analysis, and users retain control of any separate wallet action.
 
-1. The browser creates a key and prepares activation calldata for the user’s Agent to preview through Binance Agentic Wallet.
-2. The holder reviews the exact payload and authorizes activation on BSC. The transaction links the browser key commitment and activates the Agent ID in one transaction.
-3. The browser proves possession of the key. The service checks the transaction, its activation event and current entitlement. The user can then run a market review without another wallet signature or gas payment.
+## Evidence of usage and how to try it
 
-[Verified BSC activation contract](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
+- The project verified 30 distinct Agent ID holder addresses with successful activation transactions during the submission window, including the project wallet once. The linked evidence includes each transaction and block. Binance determines official eligibility.
+- Open the public demo without a wallet. Its sample analysis uses synthetic data. The page also documents two real user experiences with screenshots, covering [BNBUSDT on Binance Spot](https://decision-check-bsc.onrender.com/demo#case-one) and [INJ on BSC DEX](https://decision-check-bsc.onrender.com/demo#case-two).
+- For live analysis, enter the Agentic Wallet address and Agent ID, activate through the wallet, then return to the same browser. Choose a market and copy the report to your AI agent or Binance AI Pro when ready.
 
-## Demo and verification
+[Official project submission form](https://app.binance.com/uni-qr/user-survey/fb26d2bd25e04329b1ba77c7b3811d23) · [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
-The existing BSC activation was recorded before browser binding was introduced. The updated browser path needs a fresh Agent ID holder to confirm Binance preview, signing and preservation of the complete calldata on BSC. An EVM test covers exact calldata acceptance and rejection of a copied transaction with a different browser key. See the [runbook](ACCESS-API.md) for the flow and hosting prerequisites.
-
-The on-chain evidence identifies the holder address. Wallet application provenance is not attested by the transaction. An already activated Agent ID needs a separate migration path to bind a browser. The submission scope is CEX and DEX market analysis with Agent ID access.
+The published submission deadline is 9 December 2026, 08:00 UTC (15:00 Vietnam time).
