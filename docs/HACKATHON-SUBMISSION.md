@@ -8,6 +8,7 @@
 | Network | BNB Smart Chain (chain ID 56) |
 | Live dApp | https://decision-check-bsc.onrender.com/ |
 | Public demo | https://decision-check-bsc.onrender.com/demo |
+| Demo video (MP4) | [Watch or download](decision-check-bsc-demo.mp4) |
 | Source code | https://github.com/superfual/decision-check-bsc |
 | Verified activation contract | [0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code) |
 | Interaction evidence | [30 distinct Agent ID holder addresses](https://github.com/superfual/decision-check-bsc/blob/06be7f17449c5a3dde47212a897d20614c4dd76b/docs/HACKATHON-WALLET-EVIDENCE.md) |
