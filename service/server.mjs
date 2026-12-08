@@ -35,6 +35,10 @@ const staticFiles={
     '/':['../web/index.html','text/html'],
     '/logo.png':['../web/logo.png','image/png'],
     '/app.mjs':['../web/app.mjs','text/javascript'],
+    '/demo-inj-selection.png':['../demo/inj-selection.png','image/png'],
+    '/demo-inj-evidence.png':['../demo/inj-evidence.png','image/png'],
+    '/demo-inj-cross-check.png':['../demo/inj-cross-check.png','image/png'],
+    '/demo-inj-gaps.png':['../demo/inj-gaps.png','image/png'],
     '/demo':['../demo/index.html','text/html'],
 };
 
