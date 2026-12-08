@@ -16,9 +16,9 @@ test('count advances over confirmed activations and deduplicates wallets',async(
         const newWallet=event('1'.repeat(40));
         return [newWallet,newWallet,event('095ed8ede3da52a3645832f47e5af26c739d98c8')];
     });
-    assert.equal(count().count,19);
-    assert.equal(count().count,19);
+    assert.equal(count().count,25);
+    assert.equal(count().count,25);
     await new Promise(resolve=>setImmediate(resolve));
-    assert.deepEqual(count(),{count:20,throughBlock:head-20});
+    assert.deepEqual(count(),{count:26,throughBlock:head-20});
     assert.equal(calls,1);
 });

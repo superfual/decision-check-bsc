@@ -1,6 +1,6 @@
 import {ACTIVATION} from './access.mjs';
 
-// Verified through block 137992895 in docs/HACKATHON-WALLET-EVIDENCE.md.
+// Verified receipts, including the project wallet. See docs/HACKATHON-WALLET-EVIDENCE.md.
 const verifiedWallets=[
     "0x095ed8ede3da52a3645832f47e5af26c739d98c8",
     "0x47bc39c4e6115bdd16774dcab54ba31df9a737cb",
@@ -20,7 +20,13 @@ const verifiedWallets=[
     "0xe6b1876baadbaefb9f39eb89109b5402491e2fd7",
     "0xf67f98d2997f76ff0644123d35e6622b69a308c2",
     "0x164606a7fcaddb5ecb460dda1c1e6ad29dd46771",
-    "0x0ac1c9e032b9c3cffcfdbeb22b6e5a1dfab14617"
+    "0x0ac1c9e032b9c3cffcfdbeb22b6e5a1dfab14617",
+    "0x6197d5fea904483ddd492e52b0d8929e559b4d4a",
+    "0x6b09d57b4115ab553b07b9aabc5f9bf8980c8020",
+    "0x87de3fd61a8f01894c9e81395e7f318f303ef0f8",
+    "0xf6a5f395795821a8bf22ff0631b722254d546658",
+    "0x3981ffa59a3097f0966f913fa2c37b719e91cd14",
+    "0xd722025da48529a23327e64b64e87b606c12c6fa"
 ];
 const topic='0xcffdf6de62e8d9ae544ba4c36565fe4bcef3c1a96f174abbe6c56e25e2b220ed';
 const hex=block=>'0x'+block.toString(16);
