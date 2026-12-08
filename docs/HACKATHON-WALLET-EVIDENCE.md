@@ -1,10 +1,10 @@
 # Agent ID Hackathon — BSC interaction evidence
 
-**Verified lower bound: 30 distinct Agent ID holder addresses.** This includes one project wallet and 29 other addresses. Binance determines official eligibility and the final count.
+**Verified lower bound: 31 distinct Agent ID holder addresses.** This includes one project wallet and 30 other addresses. Binance determines official eligibility and the final count.
 
 - **Chain:** BNB Smart Chain (56)
 - **Contract:** [Decision Check AgentIdActivation](https://bscscan.com/address/0x0E82d5EF548A5E87D203Fd2c9B186E9AB9672B3D#code)
-- **Evidence cutoff:** BSC block 138183387, 2026-12-08 17:03:23 UTC (00:03:23 on 9 December in Vietnam). The original scan and follow-up ranges are documented below.
+- **Evidence cutoff:** BSC block 138216034, 2026-12-08 21:08:28 UTC.
 - **Submission window:** 18 Nov 2026 08:00 UTC through 9 Dec 2026 08:00 UTC. The Agent Application Innovation Award requires a live product and at least 30 interacting Agent ID addresses. [Official rules](https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf)
 
 | Wallet address | Block | Time (UTC) | Successful activation | Category |
@@ -39,6 +39,7 @@
 | `0x9b8f5762af96c3c0566a7cc40431b099038348be` | 138153550 | 2026-12-08T13:19:20Z | [BscScan receipt](https://bscscan.com/tx/0x879dbf04007f0d77ea7ba44ee2f8cfb4409332aca36606e04c6846606a8b6391) | Other address |
 | `0x9eaf7efdc1a5f8a7c71f7c0a5b3bd3bb76fab84f` | 138172321 | 2026-12-08T15:40:21Z | [BscScan receipt](https://bscscan.com/tx/0xb95b7c4d983d899ac7bf4580787fbe0c370dc0af942881806c17345fdc4cabd0) | Other address |
 | `0xc98c3a72157173f1ba99604ee9fb010122cc6225` | 138181599 | 2026-12-08T16:49:58Z | [BscScan receipt](https://bscscan.com/tx/0x5313868973de3fba000489f491d4ab7f6a2f33a3d65b95dd03a27a1c5577947f) | Other address |
+| `0x703328ec73b0cd27b5bc3d7ad79a148260486e67` | 138203952 | 2026-12-08T19:37:50Z | [BscScan receipt](https://bscscan.com/tx/0xeaf0a33fca5ba3ff0cb29839d891c3f9ced6e4a0e5cf9217949a1f3ec8881899) | Other address |
 
 ## How to reproduce
 
